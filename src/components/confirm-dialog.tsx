@@ -29,6 +29,8 @@ type ConfirmDialogProps = {
   children?: React.ReactNode
   confirmLabel?: React.ReactNode
   cancelLabel?: React.ReactNode
+  /** Leaves out Cancel, for a dialog with one way out such as "Close". Focus starts on the confirm button (or on the field or checkbox that holds it back), and Escape still closes it. */
+  hideCancel?: boolean
   destructive?: boolean
   /** Overrides the pending state that an async `onConfirm` sets on its own. */
   loading?: boolean
@@ -60,6 +62,7 @@ function ConfirmDialog({
   children,
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
+  hideCancel = false,
   destructive = false,
   loading,
   confirmText,
@@ -74,6 +77,9 @@ function ConfirmDialog({
   const [typed, setTyped] = React.useState("")
   const [acknowledged, setAcknowledged] = React.useState(false)
   const inputId = React.useId()
+  const confirmRef = React.useRef<HTMLButtonElement>(null)
+  const typedRef = React.useRef<HTMLInputElement>(null)
+  const acknowledgeRef = React.useRef<HTMLButtonElement>(null)
 
   const open = openProp ?? openState
   const [prevOpen, setPrevOpen] = React.useState(open)
@@ -111,6 +117,15 @@ function ConfirmDialog({
     <AlertDialog open={open} onOpenChange={setOpen}>
       {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
       <AlertDialogContent
+        onOpenAutoFocus={(event) => {
+          // Radix focuses Cancel; without it focus would stay on the trigger, outside the dialog.
+          if (!hideCancel) return
+          event.preventDefault()
+          const target = blocked
+            ? (typedRef.current ?? acknowledgeRef.current)
+            : confirmRef.current
+          target?.focus({ preventScroll: true })
+        }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event)
           if (event.defaultPrevented) return
@@ -142,6 +157,7 @@ function ConfirmDialog({
               )}
             </FieldLabel>
             <Input
+              ref={typedRef}
               id={inputId}
               value={typed}
               autoComplete="off"
@@ -155,6 +171,7 @@ function ConfirmDialog({
             className="flex cursor-pointer items-center gap-2.5 text-sm"
           >
             <Checkbox
+              ref={acknowledgeRef}
               checked={acknowledged}
               onCheckedChange={(checked) => setAcknowledged(checked === true)}
             />
@@ -162,8 +179,11 @@ function ConfirmDialog({
           </label>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
+          {!hideCancel && (
+            <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
+          )}
           <Button
+            ref={confirmRef}
             variant={destructive ? "destructive-solid" : "default"}
             loading={busy}
             disabled={blocked}
