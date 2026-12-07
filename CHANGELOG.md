@@ -2,6 +2,12 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `PricingCard`: a plan as a buyer sees it, for vendor subscription plans and billing plans, `<PricingCard title="Maison" badges={<Badge>Most popular</Badge>} price="$49.00" period="per month" meta="Every month · $25.00 setup fee" description="For boutiques selling every week." features={["250 physical products", "5 staff seats"]} footer={<Button>Choose plan</Button>} highlighted />`. The title is a heading (`headingLevel`, 3 by default) that names the card, a `group`; an empty or blank title reads "Untitled plan", and a caller's `aria-label` replaces the title as the card's name. `badges` sit at the end of the title row and move under the title when the row has no room, the price is large with `period` muted after it, and `meta` is one muted line under it, then `description`. `features` is a list named "Included", one check item each, below a hairline; empty items (`false`, `null`, blank text) are left out, as is any empty slot (a fragment of empty children counts as empty, and an empty `price` drops the price row) and the check icons are hidden from screen readers. `footer` is pinned to the bottom, so cards in a grid row line up their buttons, and in a grid the card stretches to its cell's height. `highlighted` draws the primary border and the lead shadow for the plan to point at. Long titles, prices and features wrap. The words are in `labels.untitled` and `labels.features`.
+
 ## [0.10.0] - 2026-11-26
 
 New: `CollapsibleCard`, `ScaledFrame`, `DeviceFrame`, `MergeTagList`, `Switch disabledReason` and `Alert onDismiss`, for the store admin's email settings and template editor.
