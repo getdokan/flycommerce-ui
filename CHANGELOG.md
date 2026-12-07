@@ -2,6 +2,12 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `ConfirmDialog hideCancel`: a dialog with one way out, such as "Maison can't be deleted" with only **Close**, `<ConfirmDialog title="Maison can't be deleted" description="2 vendors are on this plan." confirmLabel="Close" hideCancel onConfirm={() => {}}>…</ConfirmDialog>`. Cancel is left out, the confirm button is the only button, and focus starts on it when the dialog opens; without Cancel, Radix would leave focus on the trigger, outside the dialog. When `confirmText` or `acknowledgeLabel` holds the button back, focus starts on that field or checkbox instead. Escape still closes the dialog, and `onConfirm` still runs before it closes. Without `hideCancel` nothing changes.
+
 ## [0.10.0] - 2026-11-26
 
 New: `CollapsibleCard`, `ScaledFrame`, `DeviceFrame`, `MergeTagList`, `Switch disabledReason` and `Alert onDismiss`, for the store admin's email settings and template editor.
