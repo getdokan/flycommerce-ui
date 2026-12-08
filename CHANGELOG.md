@@ -2,6 +2,30 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone.
+
+**Check when upgrading:**
+
+- Every default-variant `Button` whose English label names an action now shows an icon: "Add category" a leading plus, "Delete" a leading trash, "Continue" a trailing arrow. Look over primary buttons that already draw an icon some other way than as a child (a CSS background, a sibling element), and pass `icon={null}` where a button should stay bare.
+- `Button shape="pill"` and `ButtonArrow` draw the standard button: 8px corners, the base 560 weight and the 40px height (a pill was 44px, fully rounded and semibold). A full-width pill with `<ButtonArrow pinned />` no longer centres its label. Move to `Button` with an `icon`, and drop `shape="pill"`.
+- `SaveBar shape="pill"` buttons are small (32px, was 36px) with 8px corners.
+
+### Added
+
+- `Button icon`: the icon a button shows, by meaning. Leave it out and a primary (`variant="default"`, not an icon size) button picks one from its English label: "Add …" or "Create …" a plus, "Delete …" a trash, "Export …" a download, "Import …" an upload, "Save …" a check, "Send …" the new `send` icon, "Edit …" a pencil, "Back" an arrow back, and "Continue", "View …" or "Next" an arrow forward, among others. A label it doesn't recognise, a translation included, gets no icon, and a dismiss ("Cancel", "Not now", "Got it") never gets one. `icon="duplicate"` (any `IconName`) sets the icon on any variant, and `icon={null}` drops it. A leading icon says what the action does; `forward`, `next`, `external` and `expand` trail the label, as they say where it goes. A button that already shows an icon of its own (any `svg` in it, whatever the component is called) keeps only that one. With `asChild` the icon goes inside the link; while `loading`, the spinner takes its place. It is drawn with `Icon` in a slot that carries `data-icon` (and `data-auto-icon` when automatic), so `IconProvider` swaps its glyph, and it is hidden from screen readers. `AlertDialogAction` takes `icon` too.
+- `send` icon name (Send), mirrored in right-to-left layouts.
+
+### Changed
+
+- A button in `DialogFooter`, `SheetFooter`, `DrawerFooter`, `AlertDialogFooter` or inside any element with `data-footer` gets no automatic icon, so its padding stays even; an `icon` you pass still shows.
+- The library's own primary buttons (Dropzone and ImageUploadField browse, MediaPickerDialog, PeriodMenu and TableFilters apply, RichSelect create, TreeSelect confirm, RichTextEditor's link and AI actions, and SaveBar's Save) pass `icon={null}`, so they look as before.
+
+### Deprecated
+
+- `Button shape="pill"` and `ButtonArrow`: both still render, as the standard button with a trailing arrow. `ButtonArrow`'s `pinned` is ignored.
+
 ## [0.10.0] - 2026-11-26
 
 New: `CollapsibleCard`, `ScaledFrame`, `DeviceFrame`, `MergeTagList`, `Switch disabledReason` and `Alert onDismiss`, for the store admin's email settings and template editor.

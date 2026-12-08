@@ -32,7 +32,7 @@ describe("SaveBar", () => {
     expect(save.classList.contains("h-10")).toBe(true)
   })
 
-  it('shape="pill" makes both actions 36px pills and Discard quiet', () => {
+  it('shape="pill" makes both actions small rounded buttons and Discard quiet', () => {
     const { bar, discard, save } = renderBar({ shape: "pill" })
 
     expect(bar.getAttribute("data-shape")).toBe("pill")
@@ -42,9 +42,9 @@ describe("SaveBar", () => {
 
     for (const button of [discard, save]) {
       expect(button.getAttribute("data-shape")).toBe("pill")
-      expect(button.classList.contains("rounded-full")).toBe(true)
-      expect(button.classList.contains("h-9")).toBe(true)
-      expect(button.classList.contains("h-11")).toBe(false)
+      expect(button.classList.contains("rounded-control")).toBe(true)
+      expect(button.classList.contains("rounded-full")).toBe(false)
+      expect(button.getAttribute("data-size")).toBe("sm")
       expect(button.classList.contains("font-semibold")).toBe(true)
     }
 
@@ -54,6 +54,7 @@ describe("SaveBar", () => {
       true
     )
     expect(save.getAttribute("data-variant")).toBe("default")
+    expect(save.querySelector("[data-icon]")).toBeNull()
   })
 
   it('shape="pill" keeps the labels, clicks and loading behaviour', async () => {
@@ -88,7 +89,7 @@ describe("SaveBar", () => {
     expect(discard.hasAttribute("disabled")).toBe(false)
   })
 
-  it('shape="pill" makes the save-menu chevron a matching pill half', () => {
+  it('shape="pill" makes the save-menu chevron a matching small half', () => {
     renderBar({
       shape: "pill",
       saveMenu: <DropdownMenuItem>Save and publish</DropdownMenuItem>,
@@ -98,7 +99,7 @@ describe("SaveBar", () => {
 
     expect(save.classList.contains("rounded-e-none")).toBe(true)
     expect(chevron.getAttribute("data-shape")).toBe("pill")
-    expect(chevron.classList.contains("size-9")).toBe(true)
+    expect(chevron.getAttribute("data-size")).toBe("icon-sm")
     expect(chevron.classList.contains("rounded-s-none")).toBe(true)
   })
 

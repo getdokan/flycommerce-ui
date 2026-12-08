@@ -75,6 +75,7 @@ import {
   FiRefreshCw as RefreshCwIcon,
   FiRotateCcw as RotateCcwIcon,
   FiSearch as SearchIcon,
+  FiSend as SendIcon,
   FiSettings as SettingsIcon,
   FiShare2 as Share2Icon,
   FiShoppingBag as ShoppingBagIcon,
@@ -273,6 +274,7 @@ const ICON_GROUPS = {
     export: DownloadIcon,
     import: UploadIcon,
     search: SearchIcon,
+    send: SendIcon,
     filter: ListFilterIcon,
     more: MoreHorizontalIcon,
     external: ExternalLinkIcon,
@@ -362,6 +364,7 @@ const MIRRORED_ICONS: readonly IconName[] = [
   "sidebarToggle",
   "list",
   "fieldParagraph",
+  "send",
 ]
 
 type IconProps = Omit<React.ComponentProps<IconType>, "ref"> & {

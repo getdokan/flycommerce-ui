@@ -26,7 +26,7 @@ Use `<Icon name="…" />` with one of these names. Never import from react-icons
 
 ## Actions
 
-`add` (Plus), `edit` (Pencil), `delete` (Trash2), `duplicate` (Copy), `export` (Download), `import` (Upload), `search` (Search), `filter` (ListFilter), `more` (MoreHorizontal), `external` (ExternalLink), `back` (ArrowLeft), `forward` (ArrowRight), `close` (X), `check` (Check), `expand` (ChevronDown), `collapse` (ChevronUp), `next` (ChevronRight), `prev` (ChevronLeft), `print` (Printer), `refresh` (RefreshCw), `crop` (Crop), `link` (Link), `impersonate` (LogIn), `play` (CirclePlay), `sidebarToggle` (PanelLeft)
+`add` (Plus), `edit` (Pencil), `delete` (Trash2), `duplicate` (Copy), `export` (Download), `import` (Upload), `search` (Search), `send` (Send), `filter` (ListFilter), `more` (MoreHorizontal), `external` (ExternalLink), `back` (ArrowLeft), `forward` (ArrowRight), `close` (X), `check` (Check), `expand` (ChevronDown), `collapse` (ChevronUp), `next` (ChevronRight), `prev` (ChevronLeft), `print` (Printer), `refresh` (RefreshCw), `crop` (Crop), `link` (Link), `impersonate` (LogIn), `play` (CirclePlay), `sidebarToggle` (PanelLeft)
 
 ## Fields
 
