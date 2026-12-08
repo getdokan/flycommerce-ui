@@ -2057,6 +2057,15 @@ export const demos: Demo[] = [
             Live on maisonoriel.com
           </Badge>
         </Row>
+        <Row label="Square (values)">
+          <Badge shape="square">Red</Badge>
+          <Badge shape="square" variant="outline">
+            Blue
+          </Badge>
+          <Badge shape="square" variant="outline">
+            Green
+          </Badge>
+        </Row>
       </Stack>
     ),
   },
