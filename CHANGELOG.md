@@ -9,7 +9,7 @@ New: the prototype's button standard (2 Dec 2026). A primary button gets its ico
 **Check when upgrading:**
 
 - Every default-variant `Button` whose English label names an action now shows an icon: "Add category" a leading plus, "Delete" a leading trash, "Continue" a trailing arrow. Look over primary buttons that already draw an icon some other way than as a child (a CSS background, a sibling element), and pass `icon={null}` where a button should stay bare.
-- `Button shape="pill"` and `ButtonArrow` draw the standard button: 8px corners, the base 560 weight and the 40px height (a pill was 44px, fully rounded and semibold). A full-width pill with `<ButtonArrow pinned />` no longer centres its label. Move to `Button` with an `icon`, and drop `shape="pill"`.
+- `Button shape="pill"` draws the standard button: 8px corners, the base 560 weight and the 40px height (a pill was 44px, fully rounded and semibold). It adds no icon of its own; a pill with `ButtonArrow` keeps that trailing arrow. A full-width pill with `<ButtonArrow pinned />` no longer centres its label. Move to `Button` with an `icon`, and drop `shape="pill"`.
 - `SaveBar shape="pill"` buttons are small (32px, was 36px) with 8px corners.
 
 ### Added
@@ -24,7 +24,7 @@ New: the prototype's button standard (2 Dec 2026). A primary button gets its ico
 
 ### Deprecated
 
-- `Button shape="pill"` and `ButtonArrow`: both still render, as the standard button with a trailing arrow. `ButtonArrow`'s `pinned` is ignored.
+- `Button shape="pill"` and `ButtonArrow`: both still render. `shape="pill"` draws the standard button and adds no icon of its own, so an outline or ghost pill stays bare. `ButtonArrow` draws the trailing arrow it always did. `ButtonArrow`'s `pinned` is ignored.
 
 ## [0.10.0] - 2026-11-26
 
