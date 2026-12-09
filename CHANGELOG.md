@@ -2,6 +2,12 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+
+- Importing `@flycommerce/ui` loads about half as many modules (745, was 1,634) and takes about half the time in Node. `DatePicker`, `PeriodMenu` and `TableFilters` import each `date-fns` function from its own path, and `Combobox` imports `@base-ui/react/combobox`, so neither package's root entry is loaded any more. Nothing changes for apps.
+
 ## [0.10.0] - 2026-11-26
 
 New: `CollapsibleCard`, `ScaledFrame`, `DeviceFrame`, `MergeTagList`, `Switch disabledReason` and `Alert onDismiss`, for the store admin's email settings and template editor.
