@@ -313,6 +313,7 @@ import {
   Skeleton,
   Slider,
   Spinner,
+  StatusBadge,
   Switch,
   Table,
   TableBody,
@@ -331,6 +332,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  TwoLineCell,
   useComboboxAnchor,
   useDirection,
   cn,
@@ -363,6 +365,8 @@ const KEYWORDS: Record<string, string> = {
     "no data blank zero state emptystate nothing yet failed load error retry",
   "person-cell":
     "customer vendor staff user avatar initials name guest table row cell",
+  "two-line-cell":
+    "table cell second line subtitle date under number status plan amount stacked truncate",
   "preview-tile":
     "theme template picture thumbnail card tile grid look inside highlighted live install",
   "row-actions-menu":
@@ -524,6 +528,7 @@ const SOURCES: Record<string, Source> = {
   table: "prototype",
   "description-list": "prototype",
   "person-cell": "prototype",
+  "two-line-cell": "prototype",
   "preview-tile": "prototype",
   "facet-filter": "prototype",
   "row-actions-menu": "prototype",
@@ -2102,6 +2107,45 @@ export const demos: Demo[] = [
         </Row>
         <Row label="No person">
           <PersonCell name="" />
+        </Row>
+      </Stack>
+    ),
+  },
+  {
+    id: "two-line-cell",
+    title: "Two-line cell",
+    group: "Data display",
+    render: () => (
+      <Stack>
+        <Row label="Number and date">
+          <TwoLineCell title="PL-2044" description="Sun 1 Nov 2026" numeric />
+        </Row>
+        <Row label="Status and plan">
+          <TwoLineCell
+            title={<StatusBadge status="failed">Failed</StatusBadge>}
+            description="Studio plan"
+          />
+        </Row>
+        <Row label="Amount">
+          <div className="w-40">
+            <TwoLineCell
+              align="end"
+              numeric
+              title="$53.90"
+              description="per cycle, with tax"
+            />
+          </div>
+        </Row>
+        <Row label="One line">
+          <TwoLineCell title="Maison" />
+        </Row>
+        <Row label="Truncated">
+          <div className="w-40">
+            <TwoLineCell
+              title="Aurore Botanique et Fils, Maison de Parfum"
+              description="Couture plan, billed every year"
+            />
+          </div>
         </Row>
       </Stack>
     ),
