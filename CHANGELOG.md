@@ -8,6 +8,7 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 
 - `Dialog`, `AlertDialog`, `Sheet`, `Drawer` and `CommandDialog` inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen. The frame is as tall as the app's page, so a centred dialog used to land in the middle of the whole page, often below the screen. They now place themselves by `--flycom-viewport-top` and `--flycom-viewport-height`, which `@flycommerce/app-bridge` keeps set to the visible part: a dialog is centred in it and no taller than it minus 2rem, a side sheet runs from its top to its bottom, and a bottom sheet or drawer sits on its bottom edge (a drawer at most 80% of it), and the command palette sits a third of the way down. Outside an app's frame the variables are unset and they fall back to the viewport, so nothing changes there.
 - `DialogContent`, `AlertDialogContent`, `SheetContent` and `DrawerContent` now carry `aria-modal`, which follows the root's `modal` prop (`true` unless it is opened with `modal={false}`). `@flycommerce/app-bridge` reads it to tell the dashboard a modal is open, so the dashboard dims everything around the frame.
+- Importing `@flycommerce/ui` loads about half as many modules (745, was 1,634) and takes about half the time in Node. `DatePicker`, `PeriodMenu` and `TableFilters` import each `date-fns` function from its own path, and `Combobox` imports `@base-ui/react/combobox`, so neither package's root entry is loaded any more. Nothing changes for apps.
 
 ## [0.10.0] - 2026-11-26
 
