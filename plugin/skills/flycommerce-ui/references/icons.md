@@ -42,4 +42,4 @@ Use `<Icon name="…" />` with one of these names. Never import from react-icons
 
 ## Mirrored in right-to-left layouts
 
-`back`, `forward`, `prev`, `next`, `redirects`, `impersonate`, `signOut`, `sidebarToggle`, `list`, `fieldParagraph` mirror themselves in RTL. Don't flip them again: `rtl:rotate-180` or a flipping wrapper turns them back, and `rtl:-scale-x-100` is redundant. `mirror={false}` keeps one as drawn. No other name mirrors.
+`back`, `forward`, `prev`, `next`, `redirects`, `impersonate`, `signOut`, `sidebarToggle`, `list`, `fieldParagraph`, `send` mirror themselves in RTL. Don't flip them again: `rtl:rotate-180` or a flipping wrapper turns them back, and `rtl:-scale-x-100` is redundant. `mirror={false}` keeps one as drawn. No other name mirrors.
