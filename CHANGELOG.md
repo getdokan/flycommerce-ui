@@ -4,6 +4,10 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-09
+
+Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
+
 ### Fixed
 
 - `Dialog`, `AlertDialog`, `Sheet`, `Drawer` and `CommandDialog` inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen. The frame is as tall as the app's page, so a centred dialog used to land in the middle of the whole page, often below the screen. They now place themselves by `--flycom-viewport-top` and `--flycom-viewport-height`, which `@flycommerce/app-bridge` keeps set to the visible part: a dialog is centred in it and no taller than it minus 2rem, a side sheet runs from its top to its bottom, and a bottom sheet or drawer sits on its bottom edge (a drawer at most 80% of it), and the command palette sits a third of the way down. Outside an app's frame the variables are unset and they fall back to the viewport, so nothing changes there.
