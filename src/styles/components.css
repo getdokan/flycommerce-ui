@@ -662,7 +662,8 @@
   }
 }
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+/* A Paper (a printed document) stays light, so dark: utilities skip it and its parts. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *):not(:where([data-slot="paper"], [data-slot="paper"] *)));
 
 @theme inline {
     --font-heading: var(--font-sans);
