@@ -4,6 +4,14 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `Badge shape="square"`: a badge with 6px corners instead of a fully rounded pill, for values shown as tags, such as an attribute's options in the Attributes list, `<Badge shape="square" variant="outline">Blue</Badge>`. It works with every `variant` and with `dot`, and carries `data-shape="square"`. The size, type and colours are the badge's own. Without `shape`, or with `shape="pill"`, a badge looks as before.
+
+### Fixed
+
+- `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
+
 ## [0.10.1] - 2026-12-09
 
 Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
