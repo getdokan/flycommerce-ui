@@ -37,7 +37,7 @@ function Invoice({ setup = true }: { setup?: boolean }) {
         caption="Invoice lines"
         columns={[
           { header: "Item" },
-          { header: "Period" },
+          { header: "Period", muted: true },
           { header: "Amount", align: "end" },
         ]}
         rows={[
@@ -143,6 +143,22 @@ describe("Paper", () => {
     // An amount never breaks inside its figures on a narrow sheet.
     expect(amount.className).toContain("whitespace-nowrap")
     expect(rows[0].className).toContain("break-inside-avoid")
+  })
+
+  it("draws a muted column's cells smaller and muted, for a detail such as the period", () => {
+    render(<Invoice />)
+    const [plan] = within(screen.getByRole("table", { name: "Invoice lines" }))
+      .getAllByRole("row")
+      .slice(1)
+    const period = within(plan).getByRole("cell", {
+      name: "Nov 1 to Dec 1, 2026",
+    })
+    expect(period.className).toContain("type-caption-m")
+    expect(period.className).toContain("text-muted-foreground")
+    expect(period.className).not.toContain("type-caption-l")
+    const item = within(plan).getByRole("cell", { name: "Maison plan" })
+    expect(item.className).toContain("type-caption-l")
+    expect(item.className).not.toContain("text-muted-foreground")
   })
 
   it("leaves the setup fee row out when there is none", () => {

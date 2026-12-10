@@ -98,7 +98,7 @@ export function PaperDemo() {
           caption="Invoice lines"
           columns={[
             { header: "Item" },
-            { header: "Period" },
+            { header: "Period", muted: true },
             { header: "Amount", align: "end" },
           ]}
           rows={[

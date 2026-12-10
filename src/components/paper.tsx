@@ -139,6 +139,8 @@ type PaperLinesColumn = {
   header: React.ReactNode
   /** `end` for amounts; their figures line up. */
   align?: "start" | "end"
+  /** Smaller, muted cells for a detail beside the item, such as the period. */
+  muted?: boolean
 }
 
 type PaperLinesProps = Omit<React.ComponentProps<"table">, "children"> & {
@@ -157,7 +159,7 @@ function PaperLines({
   className,
   ...props
 }: PaperLinesProps) {
-  const cell = "px-2 py-2.5 align-top first:ps-0 last:pe-0"
+  const cell = "px-2 py-2.5 align-baseline first:ps-0 last:pe-0"
   const alignOf = (index: number) =>
     columns[index]?.align === "end"
       ? "text-end whitespace-nowrap tabular-nums"
@@ -201,7 +203,9 @@ function PaperLines({
                   className={cn(
                     cell,
                     alignOf(index),
-                    "type-caption-l",
+                    columns[index]?.muted
+                      ? "type-caption-m text-muted-foreground"
+                      : "type-caption-l",
                     index === 0 && "font-medium"
                   )}
                 >
