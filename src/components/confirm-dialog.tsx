@@ -18,7 +18,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { resolveFocusTarget, type FocusTarget } from "@/lib/focus"
 
-type ConfirmDialogProps = {
+type ConfirmDialogBaseProps = {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   /** Element that opens the dialog when it is uncontrolled. */
@@ -29,8 +29,6 @@ type ConfirmDialogProps = {
   children?: React.ReactNode
   confirmLabel?: React.ReactNode
   cancelLabel?: React.ReactNode
-  /** Leaves out Cancel, for a dialog with one way out such as "Close". Focus starts on the confirm button (or on the field or checkbox that holds it back), and Escape still closes it. */
-  hideCancel?: boolean
   destructive?: boolean
   /** Overrides the pending state that an async `onConfirm` sets on its own. */
   loading?: boolean
@@ -39,8 +37,6 @@ type ConfirmDialogProps = {
   confirmTextLabel?: React.ReactNode
   /** Require ticking a checkbox with this label before confirming (e.g. "I am sure I want to remove them"). */
   acknowledgeLabel?: React.ReactNode
-  /** The dialog closes when this resolves and stays open when it throws. */
-  onConfirm: () => void | Promise<void>
   /**
    * Where focus goes when the dialog closes, for a dialog opened without its own `trigger` (e.g. from a menu item,
    * which is gone by then): an element, a ref, or a function read at close. It wins over `trigger`. A target that has
@@ -50,6 +46,16 @@ type ConfirmDialogProps = {
   /** Runs before focus returns; call `event.preventDefault()` to place focus yourself. */
   onCloseAutoFocus?: (event: Event) => void
 }
+
+type ConfirmAction = () => void | Promise<void>
+
+/** `onConfirm` closes the dialog when it resolves and keeps it open when it throws. */
+type ConfirmDialogProps = ConfirmDialogBaseProps &
+  (
+    | { hideCancel?: false; onConfirm: ConfirmAction }
+    /** One way out, such as "Close": no Cancel, unless a gate holds the button back or `onConfirm` threw. */
+    | { hideCancel: true; onConfirm?: ConfirmAction }
+  )
 
 type ConfirmDialogFocusTarget = FocusTarget
 
@@ -76,10 +82,9 @@ function ConfirmDialog({
   const [pending, setPending] = React.useState(false)
   const [typed, setTyped] = React.useState("")
   const [acknowledged, setAcknowledged] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const inputId = React.useId()
   const confirmRef = React.useRef<HTMLButtonElement>(null)
-  const typedRef = React.useRef<HTMLInputElement>(null)
-  const acknowledgeRef = React.useRef<HTMLButtonElement>(null)
 
   const open = openProp ?? openState
   const [prevOpen, setPrevOpen] = React.useState(open)
@@ -88,12 +93,14 @@ function ConfirmDialog({
     if (!open) {
       setTyped("")
       setAcknowledged(false)
+      setFailed(false)
     }
   }
   const busy = loading ?? pending
   const blocked =
     (confirmText !== undefined && typed !== confirmText) ||
     (Boolean(acknowledgeLabel) && !acknowledged)
+  const showCancel = !hideCancel || blocked || failed
 
   const setOpen = (next: boolean) => {
     if (busy && !next) return
@@ -104,10 +111,11 @@ function ConfirmDialog({
   const handleConfirm = async () => {
     setPending(true)
     try {
-      await onConfirm()
+      await onConfirm?.()
       setOpen(false)
     } catch {
       // The caller reports the error; keep the dialog open so they can retry.
+      setFailed(true)
     } finally {
       setPending(false)
     }
@@ -119,12 +127,12 @@ function ConfirmDialog({
       <AlertDialogContent
         onOpenAutoFocus={(event) => {
           // Radix focuses Cancel; without it focus would stay on the trigger, outside the dialog.
-          if (!hideCancel) return
+          if (showCancel) return
           event.preventDefault()
-          const target = blocked
-            ? (typedRef.current ?? acknowledgeRef.current)
-            : confirmRef.current
-          target?.focus({ preventScroll: true })
+          const target = destructive ? event.currentTarget : confirmRef.current
+          if (target instanceof HTMLElement) {
+            target.focus({ preventScroll: true })
+          }
         }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event)
@@ -157,7 +165,6 @@ function ConfirmDialog({
               )}
             </FieldLabel>
             <Input
-              ref={typedRef}
               id={inputId}
               value={typed}
               autoComplete="off"
@@ -171,7 +178,6 @@ function ConfirmDialog({
             className="flex cursor-pointer items-center gap-2.5 text-sm"
           >
             <Checkbox
-              ref={acknowledgeRef}
               checked={acknowledged}
               onCheckedChange={(checked) => setAcknowledged(checked === true)}
             />
@@ -179,7 +185,7 @@ function ConfirmDialog({
           </label>
         )}
         <AlertDialogFooter>
-          {!hideCancel && (
+          {showCancel && (
             <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
           )}
           <Button

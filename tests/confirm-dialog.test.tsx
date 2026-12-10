@@ -8,7 +8,13 @@ import { ConfirmDialog, type ConfirmDialogProps } from "@/index"
 
 const ACKNOWLEDGE = "I am sure I want to remove them"
 
-function RemoveMember(props: Partial<ConfirmDialogProps>) {
+type Overrides = Partial<
+  Omit<ConfirmDialogProps, "hideCancel" | "onConfirm">
+> & {
+  onConfirm?: () => void | Promise<void>
+}
+
+function RemoveMember({ onConfirm = () => {}, ...props }: Overrides) {
   return (
     <ConfirmDialog
       trigger={<button type="button">Remove member</button>}
@@ -17,8 +23,8 @@ function RemoveMember(props: Partial<ConfirmDialogProps>) {
       acknowledgeLabel={ACKNOWLEDGE}
       confirmLabel="Yes, remove"
       destructive
-      onConfirm={() => {}}
       {...props}
+      onConfirm={onConfirm}
     />
   )
 }
@@ -27,7 +33,7 @@ async function open(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Remove member" }))
 }
 
-function ControlledRemoveMember(props: Partial<ConfirmDialogProps>) {
+function ControlledRemoveMember(props: Overrides) {
   const [open, setOpen] = React.useState(false)
   return (
     <>
@@ -165,7 +171,7 @@ describe("ConfirmDialog acknowledgeLabel", () => {
   })
 })
 
-function RowMenu(props: Partial<ConfirmDialogProps>) {
+function RowMenu({ onConfirm = () => {}, ...props }: Overrides) {
   const more = React.useRef<HTMLButtonElement>(null)
   const [menu, setMenu] = React.useState(false)
   const [confirming, setConfirming] = React.useState(false)
@@ -193,8 +199,8 @@ function RowMenu(props: Partial<ConfirmDialogProps>) {
         title="Void invoice INV-1002?"
         confirmLabel="Void"
         returnFocusTo={more}
-        onConfirm={() => {}}
         {...props}
+        onConfirm={onConfirm}
       />
     </>
   )
@@ -337,7 +343,7 @@ describe("ConfirmDialog returnFocusTo", () => {
   })
 })
 
-function CantDelete(props: Partial<ConfirmDialogProps>) {
+function CantDelete(props: Overrides) {
   return (
     <ConfirmDialog
       trigger={<button type="button">Delete Maison</button>}
@@ -345,7 +351,6 @@ function CantDelete(props: Partial<ConfirmDialogProps>) {
       description="2 vendors are on this plan."
       confirmLabel="Close"
       hideCancel
-      onConfirm={() => {}}
       {...props}
     >
       <ul>
@@ -357,73 +362,104 @@ function CantDelete(props: Partial<ConfirmDialogProps>) {
   )
 }
 
+const openMaison = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole("button", { name: "Delete Maison" }))
+const cancelButton = () => screen.queryByRole("button", { name: "Cancel" })
+
 describe("ConfirmDialog hideCancel", () => {
-  it("shows only the confirm button", async () => {
+  it("shows only the confirm button and puts focus on it", async () => {
     const user = userEvent.setup()
     render(<CantDelete />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
+    await openMaison(user)
 
     const dialog = screen.getByRole("alertdialog")
     expect(
       Array.from(dialog.querySelectorAll("button")).map((b) => b.textContent)
     ).toEqual(["Close"])
-  })
-
-  it("puts focus on the confirm button, so it starts inside the dialog", async () => {
-    const user = userEvent.setup()
-    render(<CantDelete />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
-
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Close" })
     )
+  })
+
+  it("closes from its one button without an onConfirm", async () => {
+    const user = userEvent.setup()
+    render(<CantDelete />)
+    await openMaison(user)
+    await user.click(screen.getByRole("button", { name: "Close" }))
+
+    expect(screen.queryByRole("alertdialog")).toBeNull()
   })
 
   it("runs onConfirm and closes from its one button", async () => {
     const user = userEvent.setup()
     const onConfirm = vi.fn()
     render(<CantDelete onConfirm={onConfirm} />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
+    await openMaison(user)
     await user.click(screen.getByRole("button", { name: "Close" }))
 
     expect(onConfirm).toHaveBeenCalledOnce()
     expect(screen.queryByRole("alertdialog")).toBeNull()
   })
 
-  it("still closes on Escape", async () => {
+  it("closes on Escape without calling onConfirm", async () => {
     const user = userEvent.setup()
-    render(<CantDelete />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
+    const onConfirm = vi.fn()
+    render(<CantDelete onConfirm={onConfirm} />)
+    await openMaison(user)
     await user.keyboard("{Escape}")
 
     expect(screen.queryByRole("alertdialog")).toBeNull()
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 
-  it("puts focus on the field to type when confirmText holds the button back", async () => {
-    const user = userEvent.setup()
-    render(<CantDelete confirmText="Maison" />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
-
-    expect(document.activeElement).toBe(screen.getByRole("textbox"))
-  })
-
-  it("puts focus on the checkbox when acknowledgeLabel holds the button back", async () => {
+  it("keeps Cancel, with focus on it, while a gate holds the button back", async () => {
     const user = userEvent.setup()
     render(<CantDelete acknowledgeLabel="I understand" />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
+    await openMaison(user)
 
-    expect(document.activeElement).toBe(
-      screen.getByRole("checkbox", { name: "I understand" })
-    )
+    expect(document.activeElement).toBe(cancelButton())
+    await user.click(screen.getByRole("checkbox", { name: "I understand" }))
+    expect(cancelButton()).toBeNull()
+
+    await user.click(screen.getByRole("checkbox", { name: "I understand" }))
+    await user.click(cancelButton()!)
+    expect(screen.queryByRole("alertdialog")).toBeNull()
   })
 
-  it("keeps Cancel and its focus without hideCancel", async () => {
+  it("brings Cancel back after onConfirm rejects, until the dialog closes", async () => {
     const user = userEvent.setup()
-    render(<CantDelete hideCancel={undefined} />)
-    await user.click(screen.getByRole("button", { name: "Delete Maison" }))
+    const onConfirm = vi.fn().mockRejectedValue(new Error("offline"))
+    render(<CantDelete onConfirm={onConfirm} />)
+    await openMaison(user)
+    expect(cancelButton()).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Close" }))
+    await user.click(await screen.findByRole("button", { name: "Cancel" }))
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+
+    await openMaison(user)
+    expect(cancelButton()).toBeNull()
+  })
+
+  it("keeps Cancel, with focus on it, without hideCancel", async () => {
+    const user = userEvent.setup()
+    render(<RemoveMember acknowledgeLabel={undefined} />)
+    await open(user)
+
+    expect(document.activeElement).toBe(cancelButton())
+  })
+
+  it("puts focus on the dialog when destructive, so a second Enter does not confirm", async () => {
+    const user = userEvent.setup()
+    const onConfirm = vi.fn()
+    render(<CantDelete destructive onConfirm={onConfirm} />)
+    screen.getByRole("button", { name: "Delete Maison" }).focus()
+    await user.keyboard("{Enter}")
 
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Cancel" })
+      screen.getByRole("alertdialog", { name: "Maison can't be deleted" })
     )
+    await user.keyboard("{Enter}")
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 })

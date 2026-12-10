@@ -6,7 +6,22 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 
 ### Added
 
-- `ConfirmDialog hideCancel`: a dialog with one way out, such as "Maison can't be deleted" with only **Close**, `<ConfirmDialog title="Maison can't be deleted" description="2 vendors are on this plan." confirmLabel="Close" hideCancel onConfirm={() => {}}>…</ConfirmDialog>`. Cancel is left out, the confirm button is the only button, and focus starts on it when the dialog opens; without Cancel, Radix would leave focus on the trigger, outside the dialog. When `confirmText` or `acknowledgeLabel` holds the button back, focus starts on that field or checkbox instead. Escape still closes the dialog, and `onConfirm` still runs before it closes. Without `hideCancel` nothing changes.
+- `ConfirmDialog hideCancel`: a dialog with one way out, such as "Maison can't be deleted" with only **Close**, `<ConfirmDialog title="Maison can't be deleted" description="2 vendors are on this plan." confirmLabel="Close" hideCancel>…</ConfirmDialog>`. Cancel is left out, the confirm button is the only button, and focus starts on it when the dialog opens; without Cancel, Radix would leave focus on the trigger, outside the dialog. With `destructive`, focus starts on the dialog itself, so a second or held Enter can't confirm. Cancel is still shown, with focus on it as usual, while `confirmText` or `acknowledgeLabel` holds the button back, and it comes back after `onConfirm` throws, so there is always a button that closes the dialog. Escape closes the dialog without calling `onConfirm`; use `onOpenChange` to react to that. With `hideCancel`, `onConfirm` can be left out, for a dialog that only closes; without it, `onConfirm` is still required. Without `hideCancel` nothing else changes.
+- `Badge shape="square"`: a badge with 6px corners instead of a fully rounded pill, for values shown as tags, such as an attribute's options in the Attributes list, `<Badge shape="square" variant="outline">Blue</Badge>`. It works with every `variant` and with `dot`, and carries `data-shape="square"`. The size, type and colours are the badge's own. Without `shape`, or with `shape="pill"`, a badge looks as before.
+
+### Fixed
+
+- `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
+
+## [0.10.1] - 2026-12-09
+
+Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
+
+### Fixed
+
+- `Dialog`, `AlertDialog`, `Sheet`, `Drawer` and `CommandDialog` inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen. The frame is as tall as the app's page, so a centred dialog used to land in the middle of the whole page, often below the screen. They now place themselves by `--flycom-viewport-top` and `--flycom-viewport-height`, which `@flycommerce/app-bridge` keeps set to the visible part: a dialog is centred in it and no taller than it minus 2rem, a side sheet runs from its top to its bottom, and a bottom sheet or drawer sits on its bottom edge (a drawer at most 80% of it), and the command palette sits a third of the way down. Outside an app's frame the variables are unset and they fall back to the viewport, so nothing changes there.
+- `DialogContent`, `AlertDialogContent`, `SheetContent` and `DrawerContent` now carry `aria-modal`, which follows the root's `modal` prop (`true` unless it is opened with `modal={false}`). `@flycommerce/app-bridge` reads it to tell the dashboard a modal is open, so the dashboard dims everything around the frame.
+- Importing `@flycommerce/ui` loads about half as many modules (745, was 1,634) and takes about half the time in Node. `DatePicker`, `PeriodMenu` and `TableFilters` import each `date-fns` function from its own path, and `Combobox` imports `@base-ui/react/combobox`, so neither package's root entry is loaded any more. Nothing changes for apps.
 
 ## [0.10.0] - 2026-11-26
 

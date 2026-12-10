@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { isSameDay, isSameYear, subMonths } from "date-fns"
+import { isSameDay } from "date-fns/isSameDay"
+import { isSameYear } from "date-fns/isSameYear"
+import { subMonths } from "date-fns/subMonths"
 import {
   FiCalendar as CalendarIcon,
   FiChevronDown as ChevronDownIcon,
