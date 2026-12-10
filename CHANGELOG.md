@@ -2,9 +2,9 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-10
 
-New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone.
+New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone. Also new: `Badge shape="square"` for values shown as tags, and a fix for `Badge asChild`.
 
 **Check when upgrading:**
 
