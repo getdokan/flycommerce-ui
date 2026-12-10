@@ -716,7 +716,7 @@ function LinkButton({
                 {labels.removeLink}
               </Button>
             )}
-            <Button type="submit" size="sm">
+            <Button icon={null} type="submit" size="sm">
               {labels.applyLink}
             </Button>
           </div>

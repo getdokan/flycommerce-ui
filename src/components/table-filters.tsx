@@ -195,6 +195,7 @@ function TableFilters({
             {labels.reset}
           </Button>
           <Button
+            icon={null}
             onClick={() => {
               onValueChange(
                 Object.fromEntries(

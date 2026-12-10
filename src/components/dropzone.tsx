@@ -140,6 +140,7 @@ function Dropzone({
               {actions}
               {browseLabel && (
                 <Button
+                  icon={null}
                   type="button"
                   disabled={disabled}
                   onClick={() => inputRef.current?.click()}

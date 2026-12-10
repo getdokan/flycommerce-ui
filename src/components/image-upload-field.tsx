@@ -338,6 +338,7 @@ function ImageUploadField({
         </div>
         <div className="relative z-10 flex flex-wrap justify-center gap-2">
           <Button
+            icon={null}
             type="button"
             size="sm"
             disabled={disabled}

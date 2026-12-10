@@ -263,7 +263,7 @@ function PeriodMenu({
           <Button variant="outline" size="sm" onClick={() => setPicking(false)}>
             {labels.cancel}
           </Button>
-          <Button size="sm" disabled={!draft?.from} onClick={apply}>
+          <Button icon={null} size="sm" disabled={!draft?.from} onClick={apply}>
             {labels.apply}
           </Button>
         </div>

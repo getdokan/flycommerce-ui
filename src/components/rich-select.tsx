@@ -224,6 +224,7 @@ function RichSelect(props: RichSelectProps) {
             </div>
             {onCreate && (
               <Button
+                icon={null}
                 type="button"
                 size="sm"
                 className="h-9"

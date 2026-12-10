@@ -452,6 +452,7 @@ function TreeSelect({
                   {labels.cancel}
                 </Button>
                 <Button
+                  icon={null}
                   type="button"
                   size="sm"
                   disabled={draft === value}

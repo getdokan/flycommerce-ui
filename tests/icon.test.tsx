@@ -182,6 +182,7 @@ describe("Icon without an IconProvider", () => {
         "sellMarketplace": "LuStore",
         "sellNotYet": "LuSparkles",
         "sellOwnSite": "FiGlobe",
+        "send": "FiSend",
         "seo": "FiTrendingUp",
         "settings": "FiSettings",
         "settlement": "LuArrowDownToLine",
@@ -243,6 +244,7 @@ describe("Icon in right-to-left layouts", () => {
       "sidebarToggle",
       "list",
       "fieldParagraph",
+      "send",
     ])
   })
 
