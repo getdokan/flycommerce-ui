@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { format as formatDate } from "date-fns"
+import { format as formatDate } from "date-fns/format"
 import {
   FiSliders as SlidersHorizontalIcon,
   FiX as XIcon,

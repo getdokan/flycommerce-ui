@@ -2,16 +2,14 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import {
-  endOfMonth,
-  endOfYear,
-  format as formatDate,
-  isSameDay,
-  startOfMonth,
-  startOfYear,
-  subDays,
-  subMonths,
-} from "date-fns"
+import { endOfMonth } from "date-fns/endOfMonth"
+import { endOfYear } from "date-fns/endOfYear"
+import { format as formatDate } from "date-fns/format"
+import { isSameDay } from "date-fns/isSameDay"
+import { startOfMonth } from "date-fns/startOfMonth"
+import { startOfYear } from "date-fns/startOfYear"
+import { subDays } from "date-fns/subDays"
+import { subMonths } from "date-fns/subMonths"
 import { FiCalendar as CalendarIcon } from "react-icons/fi"
 import type { DateRange, Locale } from "react-day-picker"
 

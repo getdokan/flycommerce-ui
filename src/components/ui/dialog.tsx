@@ -7,10 +7,18 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 import { FiX as XIcon } from "react-icons/fi"
 
+// Tells the content whether it is modal, which @flycommerce/app-bridge reads from aria-modal.
+const DialogModal = React.createContext(true)
+
 function Dialog({
+  modal = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return (
+    <DialogModal.Provider value={modal}>
+      <DialogPrimitive.Root data-slot="dialog" modal={modal} {...props} />
+    </DialogModal.Provider>
+  )
 }
 
 function DialogTrigger({
@@ -68,10 +76,11 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        aria-modal={React.useContext(DialogModal)}
         data-size={size}
         data-padding={padding}
         className={cn(
-          "fixed start-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto rounded-xl border bg-popover p-6 text-sm text-popover-foreground shadow-pop duration-100 outline-none data-[size=2xl]:sm:max-w-[900px] data-[size=3xl]:sm:max-w-[min(960px,calc(100%-2rem))] data-[size=default]:sm:max-w-[480px] data-[size=lg]:sm:max-w-[720px] data-[size=sm]:sm:max-w-[400px] data-[size=xl]:sm:max-w-[800px] rtl:translate-x-1/2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed start-1/2 top-[calc(var(--flycom-viewport-top,0px)+var(--flycom-viewport-height,100dvh)/2)] z-50 grid max-h-[calc(var(--flycom-viewport-height,100dvh)-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto rounded-xl border bg-popover p-6 text-sm text-popover-foreground shadow-pop duration-100 outline-none data-[size=2xl]:sm:max-w-[900px] data-[size=3xl]:sm:max-w-[min(960px,calc(100%-2rem))] data-[size=default]:sm:max-w-[480px] data-[size=lg]:sm:max-w-[720px] data-[size=sm]:sm:max-w-[400px] data-[size=xl]:sm:max-w-[800px] rtl:translate-x-1/2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           padding === "none" && "grid-cols-1 gap-0 p-0",
           className
         )}
