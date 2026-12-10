@@ -313,6 +313,7 @@ import {
   Skeleton,
   Slider,
   Spinner,
+  StatusCell,
   Switch,
   Table,
   TableBody,
@@ -440,6 +441,8 @@ const KEYWORDS: Record<string, string> = {
   "settings-nav":
     "settings sidebar side nav rail menu two pane layout groups filter jump to section shortcut",
   "status-badge": "status pill order state",
+  "status-cell":
+    "status dot text table cell row plain no pill plan under invoice paid failed",
   timeline:
     "timeline activity history events log steps feed release changelog version current highlighted",
   "activity-feed": "activity log history notes order timeline comments",
@@ -553,6 +556,7 @@ const SOURCES: Record<string, Source> = {
   "confirm-dialog": "prototype",
   "search-input": "prototype",
   "status-badge": "prototype",
+  "status-cell": "prototype",
   timeline: "prototype",
   "step-meter": "prototype",
   "activity-feed": "prototype",
@@ -1359,6 +1363,48 @@ export const demos: Demo[] = [
     title: "Status badge",
     group: "Patterns",
     render: () => <StatusBadgeDemo />,
+  },
+  {
+    id: "status-cell",
+    title: "Status cell",
+    group: "Patterns",
+    render: () => (
+      <Stack>
+        <Row label="With the plan under it">
+          <StatusCell status="paid" description="Maison plan">
+            Paid
+          </StatusCell>
+          <StatusCell status="due" tone="warning" description="Studio plan">
+            Due
+          </StatusCell>
+          <StatusCell status="failed" description="Studio plan">
+            Failed
+          </StatusCell>
+          <StatusCell
+            status="refunded"
+            tone="secondary"
+            description="Studio plan"
+          >
+            Refunded
+          </StatusCell>
+        </Row>
+        <Row label="One line">
+          <StatusCell status="active">Active</StatusCell>
+          <StatusCell status="scheduled">Scheduled</StatusCell>
+          <StatusCell status="coming soon">Coming soon</StatusCell>
+        </Row>
+        <Row label="Truncated">
+          <div className="w-40">
+            <StatusCell
+              status="paid"
+              description="Couture plan, billed every year with the setup fee"
+            >
+              Paid
+            </StatusCell>
+          </div>
+        </Row>
+      </Stack>
+    ),
   },
   {
     id: "timeline",
