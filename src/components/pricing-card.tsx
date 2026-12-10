@@ -34,7 +34,7 @@ type PricingCardProps = Omit<React.ComponentProps<"div">, "title"> & {
   features?: ReadonlyArray<React.ReactNode>
   /** Pinned to the bottom, so cards in a row line up their buttons. */
   footer?: React.ReactNode
-  /** The plan to point vendors at: a primary border and glow. */
+  /** The plan to point vendors at: a primary border and glow. Only visual, so add a badge such as "Most popular" to say it to screen readers. */
   highlighted?: boolean
   labels?: Partial<PricingCardLabels>
 }
@@ -50,7 +50,10 @@ function hasContent(node: React.ReactNode): boolean {
   return true
 }
 
-/** A plan as a buyer sees it: name, price, billing line, description and what it includes. */
+/**
+ * A plan as a buyer sees it: name, price, billing line, description and what it includes. An empty slot is left out;
+ * pass it as `false`, `null` or blank text, not as a component that renders nothing, which the card cannot see through.
+ */
 function PricingCard({
   title,
   headingLevel = 3,
@@ -78,7 +81,7 @@ function PricingCard({
       aria-labelledby={props["aria-label"] ? undefined : titleId}
       className={cn(
         "flex min-w-0 flex-col rounded-xl border border-border bg-card p-5 text-card-foreground shadow-card",
-        highlighted && "border-primary shadow-lead",
+        highlighted && "border-primary shadow-lead forced-colors:outline",
         className
       )}
       {...props}
@@ -89,14 +92,14 @@ function PricingCard({
           role="heading"
           aria-level={headingLevel}
           data-slot="pricing-card-title"
-          className="min-w-0 grow type-card-title [overflow-wrap:anywhere]"
+          className="min-w-0 grow type-card-title wrap-anywhere"
         >
           {hasContent(title) ? title : labels.untitled}
         </div>
         {hasContent(badges) && (
           <div
             data-slot="pricing-card-badges"
-            className="flex flex-wrap gap-1.5"
+            className="flex min-w-0 flex-wrap gap-1.5"
           >
             {badges}
           </div>
@@ -108,11 +111,11 @@ function PricingCard({
           data-slot="pricing-card-price"
           className="mt-3 flex flex-wrap items-baseline gap-x-1.5"
         >
-          <span className="type-h6 font-bold [overflow-wrap:anywhere] text-foreground tabular-nums">
+          <span className="type-h6 font-bold wrap-anywhere text-foreground tabular-nums">
             {price}
           </span>
           {hasContent(period) && (
-            <span className="type-caption-l text-muted-foreground">
+            <span className="min-w-0 type-caption-l wrap-anywhere text-muted-foreground">
               {period}
             </span>
           )}
@@ -122,7 +125,7 @@ function PricingCard({
       {hasContent(meta) && (
         <div
           data-slot="pricing-card-meta"
-          className="mt-1 type-caption-m text-muted-foreground tabular-nums"
+          className="mt-1 type-caption-m wrap-anywhere text-muted-foreground tabular-nums"
         >
           {meta}
         </div>
@@ -131,7 +134,7 @@ function PricingCard({
       {hasContent(description) && (
         <div
           data-slot="pricing-card-description"
-          className="mt-3 type-caption-l [overflow-wrap:anywhere] text-foreground-secondary"
+          className="mt-3 type-caption-l wrap-anywhere text-foreground-secondary"
         >
           {description}
         </div>
@@ -140,6 +143,8 @@ function PricingCard({
       {items.length > 0 && (
         <ul
           data-slot="pricing-card-features"
+          // Safari drops list semantics once the markers are reset.
+          role="list"
           aria-label={labels.features}
           className="mt-4 space-y-2 border-t border-border-subtle pt-4"
         >
@@ -150,7 +155,7 @@ function PricingCard({
                 size={14}
                 className="mt-0.5 shrink-0 text-primary"
               />
-              <span className="min-w-0 type-caption-l [overflow-wrap:anywhere]">
+              <span className="min-w-0 type-caption-l wrap-anywhere">
                 {feature}
               </span>
             </li>

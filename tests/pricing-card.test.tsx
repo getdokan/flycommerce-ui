@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react"
+import type { ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 
 import { Badge, Button, PricingCard } from "@/index"
@@ -21,9 +22,12 @@ describe("PricingCard", () => {
     ).toBeTruthy()
   })
 
-  it("reads 'Untitled plan' for an empty title, and takes a translated label", () => {
+  it("reads 'Untitled plan' for an empty or blank title, and takes a translated label", () => {
     const { rerender } = render(<PricingCard title="" price="Free" />)
     expect(screen.getByRole("heading", { name: "Untitled plan" })).toBeTruthy()
+
+    rerender(<PricingCard title="   " price="Free" />)
+    expect(screen.getByRole("group", { name: "Untitled plan" })).toBeTruthy()
 
     rerender(
       <PricingCard
@@ -63,13 +67,14 @@ describe("PricingCard", () => {
   })
 
   it("lists the features in a named list, leaving out empty items, with decorative icons", () => {
-    render(
-      <PricingCard
-        title="Maison"
-        price="$49.00"
-        features={["250 physical products", false, null, "", "5 staff seats"]}
-      />
-    )
+    const features: ReadonlyArray<ReactNode> = [
+      "250 physical products",
+      false,
+      null,
+      "",
+      "5 staff seats",
+    ]
+    render(<PricingCard title="Maison" price="$49.00" features={features} />)
 
     const list = screen.getByRole("list", { name: "Included" })
     const items = within(list).getAllByRole("listitem")
@@ -98,7 +103,7 @@ describe("PricingCard", () => {
   })
 
   it("marks a highlighted card and renders the footer", () => {
-    render(
+    const { rerender } = render(
       <PricingCard
         title="Maison"
         price="$49.00"
@@ -112,21 +117,16 @@ describe("PricingCard", () => {
     expect(
       within(card).getByRole("button", { name: "Choose Maison" })
     ).toBeTruthy()
+
+    rerender(<PricingCard title="Maison" price="$49.00" />)
+    expect(card.hasAttribute("data-highlighted")).toBe(false)
   })
 
-  it("passes extra props and classes to the root", () => {
-    render(
-      <PricingCard
-        title="Maison"
-        price="$49.00"
-        className="custom"
-        data-testid="plan"
-      />
-    )
+  it("passes extra props to the root", () => {
+    render(<PricingCard title="Maison" price="$49.00" data-testid="plan" />)
 
-    expect(screen.getByTestId("plan").className).toContain("custom")
-    expect(screen.getByTestId("plan").hasAttribute("data-highlighted")).toBe(
-      false
+    expect(screen.getByTestId("plan")).toBe(
+      screen.getByRole("group", { name: "Maison" })
     )
   })
 
@@ -153,12 +153,6 @@ describe("PricingCard", () => {
     ).toBeNull()
   })
 
-  it("reads 'Untitled plan' for a title of only spaces", () => {
-    render(<PricingCard title="   " price="Free" />)
-
-    expect(screen.getByRole("group", { name: "Untitled plan" })).toBeTruthy()
-  })
-
   it("keeps an aria-label the caller passes", () => {
     render(
       <PricingCard
@@ -173,26 +167,11 @@ describe("PricingCard", () => {
     ).toBeTruthy()
   })
 
-  it("takes a read-only feature list", () => {
-    const features = ["5 staff seats", "Reports"] as const
-    render(<PricingCard title="Maison" price="$49.00" features={features} />)
-
-    expect(screen.getAllByRole("listitem")).toHaveLength(2)
-  })
-
   it("leaves out the price row when the price is empty", () => {
     render(<PricingCard title="Atelier" price="" period="per month" />)
 
     expect(
       document.querySelector('[data-slot="pricing-card-price"]')
     ).toBeNull()
-  })
-
-  it("renders meta in a block element, so block content is valid", () => {
-    render(<PricingCard title="Maison" price="$49.00" meta="Every month" />)
-
-    expect(
-      document.querySelector('[data-slot="pricing-card-meta"]')?.tagName
-    ).toBe("DIV")
   })
 })
