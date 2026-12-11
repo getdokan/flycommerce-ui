@@ -31,6 +31,10 @@ New: the prototype's button standard (2 Dec 2026). A primary button gets its ico
 
 - `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
 
+### Added
+
+- `TwoLineCell`: a table cell with a main line and a muted second line under it, `<TwoLineCell title="PL-2044" description="Sun 1 Nov 2026" />`, the same type as `PersonCell`'s name and second line, without the avatar. Both lines truncate, text with the full value on hover, and a node such as `<StatusBadge status="paid">Paid</StatusBadge>` or a fragment of text and elements is drawn in the line with its spaces kept, so a status can carry the plan under it. An empty `title` shows a muted `placeholder` ("—" by default). `align="end"` lines the cell up at the end for an amount column and `numeric` uses tabular figures. An empty `description` (`null`, `false`, blank text, or a list or fragment of only those) is left out.
+
 ## [0.10.1] - 2026-12-09
 
 Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
