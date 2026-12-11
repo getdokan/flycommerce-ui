@@ -12,6 +12,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { isReason } from "@/lib/reason"
 
 type RowActionsMenuItem = {
   label: string
@@ -24,6 +30,8 @@ type RowActionsMenuItem = {
   /** The link's target; `"_blank"` opens a new tab with `rel="noopener noreferrer"`. */
   target?: React.HTMLAttributeAnchorTarget
   disabled?: boolean
+  /** Says why a `disabled` item can't be used, in a tooltip on hover and keyboard focus, e.g. "This payment method can't extend a trial." The item stays reachable by the arrow keys, reads as unavailable and is described by the reason; picking it does nothing and keeps the menu open. Plain text: a tooltip can't hold a link or button. Needs a `TooltipProvider` above the menu. */
+  disabledReason?: React.ReactNode
   /** Leaves the item out, e.g. Delete for someone who can't delete; a divider it would leave dangling goes too. */
   hidden?: boolean
   /** Red, for an action that removes something or can't be undone. */
@@ -74,6 +82,123 @@ function renderAnchor(
   props: RowActionsMenuLinkProps
 ) {
   return <a {...props} />
+}
+
+function ItemContent({ item }: { item: RowActionsMenuItem }) {
+  return (
+    <>
+      {item.icon}
+      <span className="truncate">{item.label}</span>
+    </>
+  )
+}
+
+// One element whether or not the item is locked, so gaining or losing a reason keeps its focus.
+function Item({
+  item,
+  renderLink,
+}: {
+  item: RowActionsMenuItem
+  renderLink: NonNullable<RowActionsMenuProps["renderLink"]>
+}) {
+  const reasonId = React.useId()
+  const node = React.useRef<HTMLDivElement>(null)
+  const leaving = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const [focused, setFocused] = React.useState(false)
+  const [hovered, setHovered] = React.useState(false)
+  const [dismissed, setDismissed] = React.useState(false)
+  // Radix would skip a disabled item and take its pointer events, so a locked one stays enabled and refuses to be picked.
+  const locked = !!item.disabled && isReason(item.disabledReason)
+  const link = item.href !== undefined && !item.disabled
+
+  React.useLayoutEffect(() => {
+    if (!locked) return
+    setFocused(node.current === document.activeElement)
+    setHovered(!!node.current?.matches(":hover"))
+    setDismissed(false)
+  }, [locked])
+
+  React.useEffect(() => () => clearTimeout(leaving.current), [])
+
+  const enter = () => {
+    clearTimeout(leaving.current)
+    setHovered(true)
+    setDismissed(false)
+  }
+  const leave = () => {
+    clearTimeout(leaving.current)
+    leaving.current = setTimeout(() => setHovered(false), 100)
+  }
+
+  return (
+    <DropdownMenuItem
+      ref={node}
+      variant={item.destructive ? "destructive" : "default"}
+      textValue={item.label}
+      asChild={link}
+      {...(locked
+        ? {
+            "aria-disabled": true,
+            "aria-describedby": reasonId,
+            "data-disabled": "",
+            // Dimmed as a disabled item, but it keeps the pointer for the hover that shows the reason.
+            className: "cursor-not-allowed data-disabled:pointer-events-auto",
+            onFocus: () => {
+              setFocused(true)
+              setDismissed(false)
+            },
+            onBlur: () => setFocused(false),
+            onPointerEnter: enter,
+            onPointerLeave: leave,
+            onSelect: (event: Event) => {
+              event.preventDefault()
+              setDismissed(false)
+            },
+          }
+        : { disabled: item.disabled, onSelect: item.onSelect })}
+    >
+      {link ? (
+        renderLink(item, {
+          href: item.href!,
+          target: item.target,
+          rel: item.target === "_blank" ? "noopener noreferrer" : undefined,
+          children: <ItemContent item={item} />,
+        })
+      ) : (
+        <>
+          <ItemContent item={item} />
+          {locked && (
+            <>
+              <span id={reasonId} hidden>
+                {item.disabledReason}
+              </span>
+              {/* Only Escape dismisses: Radix also closes on a press or a scroll, which would hide the reason the item is there to give. */}
+              <Tooltip open={!dismissed && (focused || hovered)}>
+                {/* Radix's trigger would close the tooltip on the click that should show it, so it anchors to an inert span. */}
+                <TooltipTrigger asChild>
+                  <span
+                    data-slot="row-actions-menu-reason"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[inherit]"
+                  />
+                </TooltipTrigger>
+                <TooltipContent
+                  side="left"
+                  // Wraps to the room beside the menu, which a phone may not give a full tooltip.
+                  className="max-w-[min(--spacing(60),var(--radix-tooltip-content-available-width))]"
+                  onPointerEnter={enter}
+                  onPointerLeave={leave}
+                  onEscapeKeyDown={() => setDismissed(true)}
+                >
+                  {item.disabledReason}
+                </TooltipContent>
+              </Tooltip>
+            </>
+          )}
+        </>
+      )}
+    </DropdownMenuItem>
+  )
 }
 
 /** The ⋯ menu on a list row or a grid tile: actions and links, a divider, then the red ones; clicks stay out of the row. */
@@ -135,39 +260,13 @@ function RowActionsMenu({
         onClick={stop}
         onKeyDown={stop}
       >
-        {shown.map(({ item, divider, index }) => {
-          const content = (
-            <>
-              {item.icon}
-              <span className="truncate">{item.label}</span>
-            </>
-          )
-          const link = item.href !== undefined && !item.disabled
-          return (
-            // The place in `items`, so hiding an earlier item doesn't move focus to another action.
-            <React.Fragment key={index}>
-              {divider && <DropdownMenuSeparator />}
-              <DropdownMenuItem
-                variant={item.destructive ? "destructive" : "default"}
-                disabled={item.disabled}
-                onSelect={item.onSelect}
-                asChild={link}
-              >
-                {link
-                  ? renderLink(item, {
-                      href: item.href!,
-                      target: item.target,
-                      rel:
-                        item.target === "_blank"
-                          ? "noopener noreferrer"
-                          : undefined,
-                      children: content,
-                    })
-                  : content}
-              </DropdownMenuItem>
-            </React.Fragment>
-          )
-        })}
+        {shown.map(({ item, divider, index }) => (
+          // The place in `items`, so hiding an earlier item doesn't move focus to another action.
+          <React.Fragment key={index}>
+            {divider && <DropdownMenuSeparator />}
+            <Item item={item} renderLink={renderLink} />
+          </React.Fragment>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )

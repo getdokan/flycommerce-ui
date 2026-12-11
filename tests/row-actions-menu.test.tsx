@@ -14,6 +14,7 @@ import {
   Icon,
   RowActionsMenu,
   type RowActionsMenuItem,
+  TooltipProvider,
 } from "@/index"
 import { applyTailwind } from "./tailwind"
 
@@ -38,6 +39,39 @@ const items = (
       ...overrides.delete,
     },
   ] satisfies RowActionsMenuItem[]
+
+const REASON = "This payment method can't extend a trial."
+
+const description = (el: Element) =>
+  (el.getAttribute("aria-describedby") ?? "")
+    .split(" ")
+    .map((id) => document.getElementById(id)?.textContent)
+    .join(" ")
+
+function renderLocked(item: Partial<RowActionsMenuItem> = {}) {
+  const onSelect = vi.fn()
+  const onRow = vi.fn()
+  render(
+    <TooltipProvider>
+      <div onClick={onRow} onKeyDown={onRow}>
+        <RowActionsMenu
+          items={[
+            { label: "Change plan" },
+            {
+              label: "Extend trial",
+              disabled: true,
+              disabledReason: REASON,
+              onSelect,
+              ...item,
+            },
+            { label: "Cancel", destructive: true },
+          ]}
+        />
+      </div>
+    </TooltipProvider>
+  )
+  return { onSelect, onRow }
+}
 
 const menuChildren = () =>
   Array.from(screen.getByRole("menu").children).map((child) =>
@@ -328,5 +362,189 @@ describe("RowActionsMenu", () => {
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Actions" })
     )
+  })
+  describe("disabledReason", () => {
+    it("keeps the item reachable, reads as unavailable and is described by the reason", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      const item = screen.getByRole("menuitem", { name: "Extend trial" })
+      expect(item.getAttribute("aria-disabled")).toBe("true")
+      expect(item.hasAttribute("data-disabled")).toBe(true)
+      expect(description(item)).toBe(REASON)
+
+      await user.keyboard("{ArrowDown}{ArrowDown}")
+      expect(document.activeElement).toBe(item)
+    })
+
+    it("shows the reason on keyboard focus and on hover, and hides it when focus moves on", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      await user.keyboard("{ArrowDown}{ArrowDown}")
+      expect((await screen.findByRole("tooltip")).textContent).toBe(REASON)
+
+      await user.keyboard("{ArrowDown}")
+      expect(screen.queryByRole("tooltip")).toBeNull()
+
+      await user.hover(screen.getByRole("menuitem", { name: "Extend trial" }))
+      expect((await screen.findByRole("tooltip")).textContent).toBe(REASON)
+    })
+
+    it("can't be picked by click, Enter or Space, keeps the menu and the reason open and the row untouched", async () => {
+      const user = userEvent.setup()
+      const { onSelect, onRow } = renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      const item = screen.getByRole("menuitem", { name: "Extend trial" })
+
+      await user.click(item)
+      expect(screen.getByRole("menu")).toBeTruthy()
+      expect(screen.getByRole("tooltip").textContent).toBe(REASON)
+      await user.keyboard("{Enter}")
+      await user.keyboard(" ")
+
+      expect(onSelect).not.toHaveBeenCalled()
+      expect(onRow).not.toHaveBeenCalled()
+      expect(screen.getByRole("menu")).toBeTruthy()
+      expect(screen.getByRole("tooltip").textContent).toBe(REASON)
+    })
+
+    it("hides the reason on Escape, and a second Escape closes the menu", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      await user.keyboard("{ArrowDown}{ArrowDown}")
+      await screen.findByRole("tooltip")
+
+      await user.keyboard("{Escape}")
+      expect(screen.queryByRole("tooltip")).toBeNull()
+      expect(screen.getByRole("menu")).toBeTruthy()
+
+      await user.keyboard("{Escape}")
+      expect(screen.queryByRole("menu")).toBeNull()
+    })
+
+    it("keeps the reason showing when the menu scrolls to the item", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      await user.keyboard("{ArrowDown}{ArrowDown}")
+      await screen.findByRole("tooltip")
+
+      fireEvent.scroll(screen.getByRole("menu"))
+      expect(screen.getByRole("tooltip").textContent).toBe(REASON)
+    })
+
+    it("keeps focus on the item when it gets its reason while focused", async () => {
+      const user = userEvent.setup()
+      const view = (reason?: string) => (
+        <TooltipProvider>
+          <RowActionsMenu
+            items={[
+              { label: "Change plan" },
+              { label: "Extend trial", disabled: true, disabledReason: reason },
+            ]}
+          />
+        </TooltipProvider>
+      )
+      const { rerender } = render(view())
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      const item = screen.getByRole("menuitem", { name: "Extend trial" })
+      item.focus()
+
+      rerender(view(REASON))
+      expect(screen.getByRole("menuitem", { name: "Extend trial" })).toBe(item)
+      expect(document.activeElement).toBe(item)
+      expect((await screen.findByRole("tooltip")).textContent).toBe(REASON)
+    })
+
+    it("keeps the reason open while the pointer moves onto it, and shows it again on hover after Escape", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      // The open menu turns the page's pointer off; the locked item's own class turns its back on.
+      await applyTailwind()
+      const item = screen.getByRole("menuitem", { name: "Extend trial" })
+
+      await user.hover(item)
+      await screen.findByRole("tooltip")
+      await user.hover(
+        document.querySelector("[data-slot=tooltip-content]") as HTMLElement
+      )
+      expect(screen.getByRole("tooltip").textContent).toBe(REASON)
+
+      await user.hover(item)
+      await user.keyboard("{Escape}")
+      expect(screen.queryByRole("tooltip")).toBeNull()
+      await user.hover(screen.getByRole("menuitem", { name: "Change plan" }))
+      await user.hover(item)
+      expect((await screen.findByRole("tooltip")).textContent).toBe(REASON)
+    })
+
+    it("shows the reason again when the pointer enters the focused item after Escape", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      await applyTailwind()
+      await user.keyboard("{ArrowDown}{ArrowDown}")
+      const item = screen.getByRole("menuitem", { name: "Extend trial" })
+      await screen.findByRole("tooltip")
+      await user.keyboard("{Escape}")
+      expect(screen.queryByRole("tooltip")).toBeNull()
+
+      await user.hover(item)
+      expect(document.activeElement).toBe(item)
+      expect((await screen.findByRole("tooltip")).textContent).toBe(REASON)
+    })
+
+    it("keeps the reason inside its item, so the menu holds only its items", async () => {
+      const user = userEvent.setup()
+      renderLocked()
+      await user.click(screen.getByRole("button", { name: "Actions" }))
+      const roles = Array.from(screen.getByRole("menu").children).map((child) =>
+        child.getAttribute("role")
+      )
+      expect(roles).toEqual(["menuitem", "menuitem", "menuitem"])
+    })
+
+    it("leaves a disabled link with a reason without its href", () => {
+      render(
+        <TooltipProvider>
+          <RowActionsMenu
+            open
+            items={items({ open: { disabled: true, disabledReason: REASON } })}
+          />
+        </TooltipProvider>
+      )
+      const open = screen.getByRole("menuitem", { name: "Open" })
+      expect(open.getAttribute("href")).toBeNull()
+      expect(description(open)).toBe(REASON)
+    })
+
+    it("does nothing on an enabled item or with an empty reason", async () => {
+      const user = userEvent.setup()
+      const onSelect = vi.fn()
+      const { rerender } = render(
+        <RowActionsMenu
+          open
+          items={[{ label: "Extend trial", disabledReason: REASON, onSelect }]}
+        />
+      )
+      const item = () => screen.getByRole("menuitem", { name: "Extend trial" })
+      expect(item().getAttribute("aria-describedby")).toBeNull()
+      await user.click(item())
+      expect(onSelect).toHaveBeenCalledTimes(1)
+
+      rerender(
+        <RowActionsMenu
+          open
+          items={[
+            { label: "Extend trial", disabled: true, disabledReason: "" },
+          ]}
+        />
+      )
+      expect(item().getAttribute("aria-describedby")).toBeNull()
+      expect(item().getAttribute("aria-disabled")).toBe("true")
+    })
   })
 })

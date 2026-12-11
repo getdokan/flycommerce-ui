@@ -31,6 +31,10 @@ New: the prototype's button standard (2 Dec 2026). A primary button gets its ico
 
 - `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
 
+### Added
+
+- `RowActionsMenu` items take `disabledReason`, for an action the row can't take for a reason the user should know, `{ label: "Extend trial", disabled: true, disabledReason: "This payment method can't extend a trial." }`. The item keeps the look of a disabled item but stays reachable: the arrow keys and the pointer still land on it, it reads as unavailable (`aria-disabled`), and a screen reader hears the reason, linked with `aria-describedby`. Focus and hover show the reason in a tooltip beside the menu, which stays while the pointer moves onto it and when the menu scrolls; Escape hides it until the item is focused or hovered again, and a second Escape closes the menu. Giving an item a reason, or taking it away, while the menu is open keeps its focus. A click, Enter or Space picks nothing, keeps the menu open and shows the reason, and never reaches the row. A disabled link with a reason still has no `href`. A non-empty string, an element, or a list of them counts as a reason; without one, or on an enabled item, nothing changes. Keep the reason plain text: a tooltip can't hold a link or button. Like `Switch disabledReason`, it needs `TooltipProvider` at the app root: a menu with such an item throws without one, which a menu without one never does.
+
 ## [0.10.1] - 2026-12-09
 
 Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
