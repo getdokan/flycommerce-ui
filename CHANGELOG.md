@@ -31,6 +31,11 @@ New: the prototype's button standard (2 Dec 2026). A primary button gets its ico
 
 - `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
 
+### Added
+
+- `StatusCell`: a status in a table row as a coloured dot and plain text, with an optional muted line under it, `<StatusCell status="paid" description="Maison plan">Paid</StatusCell>`. It's `StatusBadge` without the pill, for lists that show the status as text. The dot takes its colour from the same map as `StatusBadge` (`STATUS_TONES`), and `tone` and `tones` override it the same way. The dot is hidden from assistive technology, so the status is said once, in words. Both lines truncate, with the full text on hover, and an empty `description` is left out. The type matches `PersonCell`'s name and second line, so cells line up across columns.
+- `statusTone(status, tone?, tones?)`: the tone `StatusBadge` and `StatusCell` draw a status in, for a part of your own that should match them.
+
 ## [0.10.1] - 2026-12-09
 
 Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
