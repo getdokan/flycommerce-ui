@@ -68,6 +68,7 @@ import {
 } from "./pattern-demos"
 import { StepMeterDemo } from "./step-meter-demo"
 import { CollapsibleCardDemo } from "./collapsible-card-demo"
+import { PaperDemo } from "./paper-demo"
 import { AlertDismissDemo } from "./alert-dismiss-demo"
 import { CodeEditorDemo } from "./code-editor-demos"
 import { MergeTagListDemo } from "./merge-tag-list-demo"
@@ -394,6 +395,8 @@ const KEYWORDS: Record<string, string> = {
   carousel: "slider gallery slideshow",
   tabs: "segmented control switcher",
   accordion: "collapse expand disclosure faq",
+  paper:
+    "invoice receipt statement packing slip document sheet print pdf printable bill",
   "collapsible-card":
     "accordion collapse expand section group card header chevron settings disclosure",
   dialog: "modal popup overlay",
@@ -566,6 +569,7 @@ const SOURCES: Record<string, Source> = {
   "radio-card": "prototype",
   "switch-field": "prototype",
   "collapsible-card": "prototype",
+  paper: "prototype",
   "stat-card": "prototype",
   "icon-chip": "figma",
   "nav-tabs": "prototype",
@@ -1154,6 +1158,12 @@ export const demos: Demo[] = [
     title: "Collapsible card",
     group: "Patterns",
     render: () => <CollapsibleCardDemo />,
+  },
+  {
+    id: "paper",
+    title: "Paper",
+    group: "Patterns",
+    render: () => <PaperDemo />,
   },
   {
     id: "nav-tabs",
