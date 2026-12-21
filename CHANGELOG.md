@@ -8,6 +8,35 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 
 - `TwoLineCell`: a table cell with a main line and a muted second line under it, `<TwoLineCell title="PL-2044" description="Sun 1 Nov 2026" />`, the same type as `PersonCell`'s name and second line, without the avatar. Both lines truncate, text with the full value on hover, and a node such as `<StatusBadge status="paid">Paid</StatusBadge>` or a fragment of text and elements is drawn in the line with its spaces kept, so a status can carry the plan under it. An empty `title` shows a muted `placeholder` ("—" by default). `align="end"` lines the cell up at the end for an amount column and `numeric` uses tabular figures. An empty `description` (`null`, `false`, blank text, or a list or fragment of only those) is left out.
 
+## [0.11.0] - 2026-12-10
+
+New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone. Also new: `Badge shape="square"` for values shown as tags, and a fix for `Badge asChild`.
+
+**Check when upgrading:**
+
+- Every default-variant `Button` whose English label names an action now shows an icon: "Add category" a leading plus, "Delete" a leading trash, "Continue" a trailing arrow. Look over primary buttons that already draw an icon some other way than as a child (a CSS background, a sibling element), and pass `icon={null}` where a button should stay bare.
+- `Button shape="pill"` draws the standard button: 8px corners, the base 560 weight and the 40px height (a pill was 44px, fully rounded and semibold). It adds no icon of its own; a pill with `ButtonArrow` keeps that trailing arrow. A full-width pill with `<ButtonArrow pinned />` no longer centres its label. Move to `Button` with an `icon`, and drop `shape="pill"`.
+- `SaveBar shape="pill"` buttons are small (32px, was 36px) with 8px corners.
+
+### Added
+
+- `Button icon`: the icon a button shows, by meaning. Leave it out and a primary (`variant="default"`, not an icon size) button picks one from its English label: "Add …" or "Create …" a plus, "Delete …" a trash, "Export …" a download, "Import …" an upload, "Save …" a check, "Send …" the new `send` icon, "Edit …" a pencil, "Back" an arrow back, and "Continue", "View …" or "Next" an arrow forward, among others. A label it doesn't recognise, a translation included, gets no icon, and a dismiss ("Cancel", "Not now", "Got it") never gets one. `icon="duplicate"` (any `IconName`) sets the icon on any variant, and `icon={null}` drops it. A leading icon says what the action does; `forward`, `next`, `external` and `expand` trail the label, as they say where it goes. A button that already shows an icon of its own (any `svg` in it, whatever the component is called) keeps only that one. With `asChild` the icon goes inside the link; while `loading`, the spinner takes its place. It is drawn with `Icon` in a slot that carries `data-icon` (and `data-auto-icon` when automatic), so `IconProvider` swaps its glyph, and it is hidden from screen readers. `AlertDialogAction` takes `icon` too.
+- `send` icon name (Send), mirrored in right-to-left layouts.
+- `Badge shape="square"`: a badge with 6px corners instead of a fully rounded pill, for values shown as tags, such as an attribute's options in the Attributes list, `<Badge shape="square" variant="outline">Blue</Badge>`. It works with every `variant` and with `dot`, and carries `data-shape="square"`. The size, type and colours are the badge's own. Without `shape`, or with `shape="pill"`, a badge looks as before.
+
+### Changed
+
+- A button in `DialogFooter`, `SheetFooter`, `DrawerFooter`, `AlertDialogFooter` or inside any element with `data-footer` gets no automatic icon, so its padding stays even; an `icon` you pass still shows.
+- The library's own primary buttons (Dropzone and ImageUploadField browse, MediaPickerDialog, PeriodMenu and TableFilters apply, RichSelect create, TreeSelect confirm, RichTextEditor's link and AI actions, and SaveBar's Save) pass `icon={null}`, so they look as before.
+
+### Deprecated
+
+- `Button shape="pill"` and `ButtonArrow`: both still render. `shape="pill"` draws the standard button and adds no icon of its own, so an outline or ghost pill stays bare. `ButtonArrow` draws the trailing arrow it always did. `ButtonArrow`'s `pinned` is ignored.
+
+### Fixed
+
+- `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
+
 ## [0.10.1] - 2026-12-09
 
 Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.
