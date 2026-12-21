@@ -74,8 +74,8 @@ import { MergeTagListDemo } from "./merge-tag-list-demo"
 import { ClaudeCodeDoc, InstallationDoc, WelcomeDoc } from "./docs"
 import {
   BrandMarkDemo,
+  CallToActionDemo,
   CardBrandMarkDemo,
-  PillButtonDemo,
   TrayDemo,
 } from "./display-demos"
 import { ColorsDemo, TextDemo, TypographyDemo } from "./foundation-demos"
@@ -1457,6 +1457,14 @@ export const demos: Demo[] = [
             <Trash2Icon /> Remove
           </Button>
         </Row>
+        <Row label="Icon by meaning">
+          <Button>Add category</Button>
+          <Button>Export orders</Button>
+          <Button>Delete product</Button>
+          <Button>Continue</Button>
+          <Button icon="duplicate">Clone</Button>
+          <Button icon={null}>Save</Button>
+        </Row>
         <Row label="Link with icon">
           <Button variant="link">
             <Icon name="back" data-icon="inline-start" />
@@ -1512,9 +1520,9 @@ export const demos: Demo[] = [
   },
   {
     id: "pill-button",
-    title: "Pill call to action",
+    title: "Call to action",
     group: "Actions",
-    render: () => <PillButtonDemo />,
+    render: () => <CallToActionDemo />,
   },
   {
     id: "button-group",
@@ -2101,6 +2109,15 @@ export const demos: Demo[] = [
         <Row label="Pulsing dot">
           <Badge dot="pulse" variant="success">
             Live on maisonoriel.com
+          </Badge>
+        </Row>
+        <Row label="Square (values)">
+          <Badge shape="square">Red</Badge>
+          <Badge shape="square" variant="outline">
+            Blue
+          </Badge>
+          <Badge shape="square" variant="outline">
+            Green
           </Badge>
         </Row>
       </Stack>

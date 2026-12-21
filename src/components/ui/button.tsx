@@ -3,10 +3,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
+import { Icon, type IconName } from "@/components/icon"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  buttonIconFor,
+  buttonIconSide,
+  hasIcon,
+  textOf,
+} from "@/lib/button-intent"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 border border-transparent text-sm font-[560] whitespace-nowrap transition-[color,background-color,border-color,box-shadow] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:not-aria-busy:opacity-50 aria-invalid:border-destructive data-loading:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 border border-transparent text-sm font-[560] whitespace-nowrap transition-[color,background-color,border-color,box-shadow] duration-150 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:not-aria-busy:opacity-50 aria-invalid:border-destructive data-loading:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&>[data-icon=inline-end]]:order-last [&>[data-icon=inline-start]]:order-first",
   {
     variants: {
       variant: {
@@ -37,7 +44,7 @@ const buttonVariants = cva(
       },
       shape: {
         default: "rounded-control",
-        pill: "relative rounded-full font-semibold transition-[color,background-color,border-color,box-shadow,scale] duration-200 ease-fluid active:scale-98",
+        pill: "rounded-control",
       },
     },
     compoundVariants: [
@@ -45,12 +52,6 @@ const buttonVariants = cva(
         variant: "link",
         className:
           "h-auto px-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0",
-      },
-      {
-        shape: "pill",
-        size: "default",
-        className:
-          "h-11 gap-3 px-5 has-[[data-slot=button-arrow]:not([data-pinned])]:pe-1.5 has-[[data-slot=button-arrow][data-pinned]]:w-full has-[[data-slot=button-arrow][data-pinned]]:px-12",
       },
     ],
     defaultVariants: {
@@ -70,11 +71,17 @@ type ButtonProps = React.ComponentProps<"button"> &
      * so keyboard users don't lose their place. Ignored with `asChild`.
      */
     loading?: boolean
+    /** A primary button's icon comes from its label ("Add category" gets a plus); a name overrides it, `null` drops it. */
+    icon?: IconName | null
   }
 
 const ACTIVATION_KEYS = new Set(["Enter", " "])
 // A menu or select trigger also opens on these, so they are swallowed only on one.
 const POPUP_KEYS = new Set(["ArrowDown", "ArrowUp"])
+
+// A button in one of these shows only a named icon, as in the prototype's dialogs.
+const ICONLESS_AREAS =
+  "[data-slot=dialog-footer],[data-slot=sheet-footer],[data-slot=drawer-footer],[data-slot=alert-dialog-footer],[data-footer]"
 
 // Enter and Space reach onClick as a click too; preventing it also stops a form submit.
 function swallow(event: React.SyntheticEvent) {
@@ -89,18 +96,58 @@ function Button({
   shape = "default",
   asChild = false,
   loading = false,
+  icon,
   disabled,
   children,
   onClick,
   onKeyDown,
   onPointerDown,
+  ref,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
   const isLoading = loading && !asChild
+  const auto =
+    icon === undefined &&
+    (variant ?? "default") === "default" &&
+    !String(size).startsWith("icon")
+  const element = React.useRef<HTMLButtonElement | null>(null)
+  const [autoOff, setAutoOff] = React.useState(false)
+  // An own icon is found in the DOM, since minified builds rename icon components.
+  React.useLayoutEffect(() => {
+    const node = element.current
+    if (!auto || !node) return
+    setAutoOff(
+      Boolean(node.closest(ICONLESS_AREAS)) ||
+        [...node.querySelectorAll("svg")].some(
+          (svg) => !svg.closest("[data-auto-icon]")
+        )
+    )
+  }, [auto, children, isLoading])
+  const setRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      element.current = node
+      const cleanup = typeof ref === "function" ? ref(node) : undefined
+      if (ref && typeof ref === "object") ref.current = node
+      return () => {
+        element.current = null
+        if (typeof cleanup === "function") cleanup()
+        else if (typeof ref === "function") ref(null)
+        else if (ref) ref.current = null
+      }
+    },
+    [ref]
+  )
+  const content = withIcon(children, {
+    icon,
+    asChild,
+    auto: auto && !autoOff,
+    hidden: isLoading,
+  })
 
   return (
     <Comp
+      ref={setRef}
       data-slot="button"
       data-variant={variant}
       data-size={size}
@@ -135,12 +182,65 @@ function Button({
       {isLoading ? (
         <>
           <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
-          {children}
+          {content}
         </>
       ) : (
-        children
+        content
       )}
     </Comp>
+  )
+}
+
+/** Adds the button's icon after its children; the icon slot (`data-icon`) puts it before or after the label. */
+function withIcon(
+  children: React.ReactNode,
+  {
+    icon,
+    asChild,
+    auto,
+    hidden,
+  }: {
+    icon?: IconName | null
+    asChild: boolean
+    auto: boolean
+    hidden: boolean
+  }
+): React.ReactNode {
+  const child =
+    asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
+      ? children
+      : null
+  const label = child ? child.props.children : children
+  let name: IconName | null = null
+  if (icon !== undefined) name = icon
+  else if (auto && !hasIcon(label)) name = buttonIconFor(textOf(label))
+  if (!name || hidden) return children
+
+  // The slot, not the glyph, carries the markers: an IconProvider glyph may drop its props.
+  const mark = (
+    <span
+      aria-hidden="true"
+      data-icon={buttonIconSide(name)}
+      data-auto-icon={icon === undefined ? "" : undefined}
+      className="inline-flex shrink-0"
+    >
+      <Icon name={name} />
+    </span>
+  )
+  if (!child)
+    return (
+      <>
+        {children}
+        {mark}
+      </>
+    )
+  return React.cloneElement(
+    child,
+    undefined,
+    <>
+      {label}
+      {mark}
+    </>
   )
 }
 

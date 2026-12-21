@@ -284,6 +284,7 @@ function AiPanel({
                   {labels.insertBelow}
                 </Button>
                 <Button
+                  icon={null}
                   type="button"
                   size="sm"
                   onClick={() => onApply("replace")}
