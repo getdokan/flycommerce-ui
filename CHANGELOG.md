@@ -9,6 +9,35 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 - `Paper`: a document laid out like a printed sheet (an invoice, a statement, a packing slip), `<Paper aria-label="Invoice PL-2044"><PaperHeader logo={logo} title="Invoice PL-2044" meta="Issued Sun 1 Nov 2026 · Paid" /><PaperParties><PaperParty label="Billed to" name="Bastide Homme">Léa Martin · 12 rue de Sèvres, Paris</PaperParty><PaperParty label="Issued by" name="Maison Oriel">4 Place Vendôme, Paris</PaperParty></PaperParties><PaperLines caption="Invoice lines" columns={[{ header: "Item" }, { header: "Period", muted: true }, { header: "Amount", align: "end" }]} rows={[["Maison plan", "Nov 1 to Dec 1, 2026", "$49.00"]]} /><PaperTotals><PaperTotal label="Subtotal">$49.00</PaperTotal><PaperTotal label="Paid" grand>$53.90</PaperTotal></PaperTotals><PaperFooter>Mastercard ending 5521</PaperFooter></Paper>`. The sheet is light in both themes, because it is printed: `[data-slot="paper"]` restates the light value of every token the dark theme changes (the sidebar's aside), and the `dark:` variant now skips a paper and everything on it, so a `Badge` or `StatusBadge` placed on the sheet is drawn light in dark mode too. It is an `article` named by `aria-label`, document width and centred, and drops its hairline, shadow and padding in print. The header's title is a heading (`headingLevel`, 1 by default); an empty logo or meta is left out. Each `PaperParty` is a region named by its label, and the second one aligns to the end on wide screens. `PaperLines` is a table (named by `caption`) whose `align: "end"` columns line their figures up, `muted` columns draw a detail such as the period smaller and muted, and a row never splits across printed pages. `PaperTotal` reads as a term and its amount; `grand` makes it bold above a rule. Long names wrap.
 - `printPaper(element, { page })` prints one element on its own, light, in a hidden frame that carries the page's stylesheets (rules added with `insertRule` and adopted sheets are written out too). The element's ancestors are copied as `display: contents` wrappers that keep their ids, classes and custom properties, so scoped styles such as an app's `.fc-ui` and a brand colour still apply; the page's scroll lock (an open dialog) and dark theme stay behind. A canvas prints as the picture it holds, and lazy or responsive images load at once at their full size. It waits up to 5 s for images, stylesheets and the fonts the sheet uses, then prints; the frame is removed after printing, and a frame an earlier print left behind is cleared. `page` holds the `@page` declarations: `size: A4; margin: 12mm;` by default, `size: 4in 6in; margin: 0;` for a label.
 
+## [0.11.0] - 2026-12-10
+
+New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone. Also new: `Badge shape="square"` for values shown as tags, and a fix for `Badge asChild`.
+
+**Check when upgrading:**
+
+- Every default-variant `Button` whose English label names an action now shows an icon: "Add category" a leading plus, "Delete" a leading trash, "Continue" a trailing arrow. Look over primary buttons that already draw an icon some other way than as a child (a CSS background, a sibling element), and pass `icon={null}` where a button should stay bare.
+- `Button shape="pill"` draws the standard button: 8px corners, the base 560 weight and the 40px height (a pill was 44px, fully rounded and semibold). It adds no icon of its own; a pill with `ButtonArrow` keeps that trailing arrow. A full-width pill with `<ButtonArrow pinned />` no longer centres its label. Move to `Button` with an `icon`, and drop `shape="pill"`.
+- `SaveBar shape="pill"` buttons are small (32px, was 36px) with 8px corners.
+
+### Added
+
+- `Button icon`: the icon a button shows, by meaning. Leave it out and a primary (`variant="default"`, not an icon size) button picks one from its English label: "Add …" or "Create …" a plus, "Delete …" a trash, "Export …" a download, "Import …" an upload, "Save …" a check, "Send …" the new `send` icon, "Edit …" a pencil, "Back" an arrow back, and "Continue", "View …" or "Next" an arrow forward, among others. A label it doesn't recognise, a translation included, gets no icon, and a dismiss ("Cancel", "Not now", "Got it") never gets one. `icon="duplicate"` (any `IconName`) sets the icon on any variant, and `icon={null}` drops it. A leading icon says what the action does; `forward`, `next`, `external` and `expand` trail the label, as they say where it goes. A button that already shows an icon of its own (any `svg` in it, whatever the component is called) keeps only that one. With `asChild` the icon goes inside the link; while `loading`, the spinner takes its place. It is drawn with `Icon` in a slot that carries `data-icon` (and `data-auto-icon` when automatic), so `IconProvider` swaps its glyph, and it is hidden from screen readers. `AlertDialogAction` takes `icon` too.
+- `send` icon name (Send), mirrored in right-to-left layouts.
+- `Badge shape="square"`: a badge with 6px corners instead of a fully rounded pill, for values shown as tags, such as an attribute's options in the Attributes list, `<Badge shape="square" variant="outline">Blue</Badge>`. It works with every `variant` and with `dot`, and carries `data-shape="square"`. The size, type and colours are the badge's own. Without `shape`, or with `shape="pill"`, a badge looks as before.
+
+### Changed
+
+- A button in `DialogFooter`, `SheetFooter`, `DrawerFooter`, `AlertDialogFooter` or inside any element with `data-footer` gets no automatic icon, so its padding stays even; an `icon` you pass still shows.
+- The library's own primary buttons (Dropzone and ImageUploadField browse, MediaPickerDialog, PeriodMenu and TableFilters apply, RichSelect create, TreeSelect confirm, RichTextEditor's link and AI actions, and SaveBar's Save) pass `icon={null}`, so they look as before.
+
+### Deprecated
+
+- `Button shape="pill"` and `ButtonArrow`: both still render. `shape="pill"` draws the standard button and adds no icon of its own, so an outline or ghost pill stays bare. `ButtonArrow` draws the trailing arrow it always did. `ButtonArrow`'s `pinned` is ignored.
+
+### Fixed
+
+- `Badge asChild` threw "Slot failed to slot onto its children" on every render, because the badge put an empty dot slot next to the child. It now renders as its child (a link, say) with the badge's look, `data-slot="badge"`, `variant` and `shape`. As before, `dot` isn't drawn with `asChild`.
+
 ## [0.10.1] - 2026-12-09
 
 Dialogs, sheets, drawers and the command palette inside an app's frame in the FlyCommerce dashboard now sit on the part of the frame on screen, and say when they are modal. Nothing changes outside an app's frame.

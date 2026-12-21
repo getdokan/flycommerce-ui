@@ -421,7 +421,9 @@ function copyMedia(source: HTMLElement, copy: HTMLElement) {
     }
     const image = from as HTMLImageElement
     to.setAttribute("loading", "eager")
-    if (image.currentSrc) to.setAttribute("src", image.currentSrc)
+    // A lazy image the page has not loaded has no chosen file yet, so its sources stay.
+    if (!image.currentSrc) return
+    to.setAttribute("src", image.currentSrc)
     to.removeAttribute("srcset")
     to.removeAttribute("sizes")
     to.closest("picture")

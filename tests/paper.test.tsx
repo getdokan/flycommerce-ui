@@ -340,6 +340,9 @@ describe("printPaper", () => {
       "beforeend",
       '<img alt="Logo" loading="lazy" src="logo-1x.png" srcset="logo-1x.png 1x, logo-2x.png 2x" sizes="120px">'
     )
+    Object.defineProperty(paper.querySelector("img")!, "currentSrc", {
+      value: "http://localhost/logo-2x.png",
+    })
     const { done, frame } = start(paper)
     await vi.advanceTimersByTimeAsync(5000)
     await done
@@ -347,7 +350,24 @@ describe("printPaper", () => {
     expect(copy.getAttribute("loading")).toBe("eager")
     expect(copy.hasAttribute("srcset")).toBe(false)
     expect(copy.hasAttribute("sizes")).toBe(false)
-    expect(copy.getAttribute("src")).toContain("logo-1x.png")
+    expect(copy.getAttribute("src")).toBe("http://localhost/logo-2x.png")
+  })
+
+  it("keeps the sources of a lazy image the page has not loaded yet", async () => {
+    vi.useFakeTimers()
+    const paper = mount()
+    paper.insertAdjacentHTML(
+      "beforeend",
+      '<picture><source srcset="logo.webp" type="image/webp"><img alt="Logo" loading="lazy" srcset="logo-1x.png 1x, logo-2x.png 2x" sizes="120px"></picture>'
+    )
+    const { done, frame } = start(paper)
+    await vi.advanceTimersByTimeAsync(5000)
+    await done
+    const copy = frame.contentDocument!.querySelector("img")!
+    expect(copy.getAttribute("loading")).toBe("eager")
+    expect(copy.getAttribute("srcset")).toBe("logo-1x.png 1x, logo-2x.png 2x")
+    expect(copy.getAttribute("sizes")).toBe("120px")
+    expect(frame.contentDocument!.querySelectorAll("source")).toHaveLength(1)
   })
 
   it("waits for the fonts the sheet asks for", async () => {
