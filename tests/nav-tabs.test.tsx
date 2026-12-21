@@ -109,6 +109,36 @@ describe("NavTabsLink keeps the active link in view", () => {
     expect(scrollBy).toHaveBeenCalledWith({ left: 80, behavior: "auto" })
   })
 
+  it("brings the active link back, without animation, when the tabs change size after the first paint", () => {
+    const resized: (() => void)[] = []
+    const watched: Element[] = []
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback)
+        }
+        observe(element: Element) {
+          watched.push(element)
+        }
+        disconnect() {}
+      }
+    )
+    places.SEO = rect(200, 290)
+    render(<Tabs active="SEO" />)
+    expect(watched).toHaveLength(TABS.length)
+
+    // The first report is the size the row already had.
+    resized.forEach((report) => report())
+    expect(scrollBy).not.toHaveBeenCalled()
+
+    places.SEO = rect(280, 380)
+    resized.forEach((report) => report())
+
+    expect(scrollBy).toHaveBeenCalledOnce()
+    expect(scrollBy).toHaveBeenCalledWith({ left: 80, behavior: "auto" })
+  })
+
   it("doesn't animate when reduced motion is asked for", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query.includes("reduce"),
