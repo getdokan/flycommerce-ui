@@ -11,52 +11,34 @@ import {
   Badge,
   BrandMark,
   Button,
-  ButtonArrow,
   CardBrandMark,
   Icon,
   Tray,
 } from "@/index"
 
-export function PillButtonDemo() {
+export function CallToActionDemo() {
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Button shape="pill">
-          Upgrade plan
-          <ButtonArrow />
-        </Button>
-        <Button shape="pill" variant="outline">
+        <Button>Upgrade plan</Button>
+        <Button variant="outline" icon="forward">
           Compare plans
-          <ButtonArrow />
         </Button>
-        <Button shape="pill" asChild>
-          <a href="#pill-button">
-            Connect Stripe
-            <ButtonArrow />
-          </a>
+        <Button asChild>
+          <a href="#pill-button">Connect Stripe</a>
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button shape="pill" loading>
-          Checking with PayPal
-          <ButtonArrow />
-        </Button>
-        <Button shape="pill" disabled>
-          Upgrade plan
-          <ButtonArrow />
-        </Button>
-        <Button shape="pill" variant="outline" size="sm">
+        <Button loading>Checking with PayPal</Button>
+        <Button disabled>Upgrade plan</Button>
+        <Button variant="outline" size="sm">
           Renew plan
         </Button>
       </div>
       <div className="flex w-full max-w-sm flex-col gap-3">
-        <Button shape="pill">
-          Start with Grow
-          <ButtonArrow pinned />
-        </Button>
-        <Button shape="pill" variant="outline">
+        <Button icon="forward">Start with Grow</Button>
+        <Button variant="outline" icon="forward">
           Start with Basic
-          <ButtonArrow pinned />
         </Button>
       </div>
     </div>
@@ -213,10 +195,7 @@ export function TrayDemo() {
           </div>
         </div>
         <div className="mt-6">
-          <Button shape="pill">
-            Connect Stripe
-            <ButtonArrow />
-          </Button>
+          <Button>Connect Stripe</Button>
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-1.5">
           {CARD_NETWORKS.map((brand) => (
@@ -259,7 +238,6 @@ export function TrayDemo() {
               </div>
               <Button
                 size="sm"
-                shape="pill"
                 variant={index === 0 ? "destructive-solid" : "outline"}
                 className="w-full sm:w-auto"
               >

@@ -31,13 +31,13 @@ type SaveBarProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** Save button type; "submit" lets the bar sit inside a <form>. */
   saveType?: "button" | "submit"
   /**
-   * `"pill"`: Discard and Save as 36px pills, Discard quiet with a faint hairline border, and a bar that stops
+   * `"pill"`: small Discard and Save buttons, Discard quiet with a faint hairline border, and a bar that stops
    * widening at `lg`. The default keeps the outlined Discard and the standard buttons.
    */
   shape?: "default" | "pill"
 }
 
-const PILL_ACTION = "h-9 gap-2 px-4 font-semibold"
+const PILL_ACTION = "font-semibold"
 // The halves of a split Save button don't shrink on press: one alone would open a seam between them.
 const SPLIT_HALF = "active:scale-100"
 
@@ -65,8 +65,10 @@ function SaveBar({
 
   const save = (
     <Button
+      icon={null}
       type={saveType}
       shape={shape}
+      size={pill ? "sm" : "default"}
       loading={loading}
       disabled={disabled}
       onClick={onSave}
@@ -104,6 +106,7 @@ function SaveBar({
           <Button
             variant={pill ? "ghost" : "outline"}
             shape={shape}
+            size={pill ? "sm" : "default"}
             className={
               pill
                 ? cn(
@@ -123,14 +126,13 @@ function SaveBar({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    size="icon"
+                    size={pill ? "icon-sm" : "icon"}
                     shape={shape}
                     aria-label={saveMenuLabel}
                     disabled={disabled || loading}
                     className={cn(
                       "rounded-s-none border-s-primary-press",
-                      SPLIT_HALF,
-                      pill && "size-9"
+                      SPLIT_HALF
                     )}
                   >
                     <FiChevronDown />
