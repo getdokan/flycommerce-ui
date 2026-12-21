@@ -2,9 +2,9 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [0.12.0] - 2026-12-21
 
-New: `TabCount`, the number of rows a status tab would show.
+New: `TabCount`, the number of rows a status tab would show. Also fixed: a `SheetHeader` title no longer runs under the sheet's close button.
 
 **Check when upgrading:**
 
