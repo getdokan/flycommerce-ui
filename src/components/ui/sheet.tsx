@@ -99,7 +99,12 @@ function SheetContent({
         aria-modal={React.useContext(SheetModal)}
         data-side={side}
         data-size={size}
-        className={cn(sheetContentVariants({ size }), className)}
+        data-close-button={showCloseButton ? "" : undefined}
+        className={cn(
+          "group/sheet-content",
+          sheetContentVariants({ size }),
+          className
+        )}
         {...props}
       >
         {children}
@@ -125,7 +130,8 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex flex-col gap-0.5 border-b border-border-subtle px-5 py-4",
+        // Room for the close button, kept whatever padding the app sets.
+        "flex flex-col gap-0.5 border-b border-border-subtle px-5 py-4 group-data-close-button/sheet-content:pe-12",
         className
       )}
       {...props}
