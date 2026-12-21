@@ -2,6 +2,15 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+New: `TabCount`, the number of rows a status tab would show.
+
+### Added
+
+- `TabCount`: a row count after a tab's label, `<NavTabsLink active>Needs action<TabCount value={3} /></NavTabsLink>` or inside a `TabsTrigger`. A 20px capsule, 8px after the label, with tabular figures: a soft neutral fill and secondary-ink figures on a resting tab, which stay readable on the grey segmented track (darker while the tab is hovered), the primary fill and white semibold figures on the selected one. It reads the selected state from its tab, so the app passes nothing extra, and works in both variants of `Tabs` and `NavTabs`. The number is grouped for the browser's locale, or the one passed as `locale`, and reads "999+" above `max` (999). Screen readers hear "3 items", from hidden text and not an `aria-label`; `label={(value, shown) => …}` translates it. `value={undefined}` or `null` draws nothing, for a count that is still loading, so a tab never shows 0 first. Use it only on tabs that filter one list by status (All, Pending, Approved), counting the rows that tab shows with no search or filter applied; section tabs (Overview, Settings) stay plain. `TabsTrigger` and `NavTabsLink` now carry the `group/tab` class it styles by.
+- `NavTabs`: the active link is brought back into view when the tabs change size after the first paint, for example when their counts load.
+
 ## [0.11.0] - 2026-12-10
 
 New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone. Also new: `Badge shape="square"` for values shown as tags, and a fix for `Badge asChild`.
