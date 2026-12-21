@@ -2,6 +2,16 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+**Check when upgrading:**
+
+- A `SheetHeader` in a sheet that shows its close button now always ends 48px from the edge. An end padding of your own on the header (`pe-14`, `p-0`) no longer applies there: drop it, or use `!pe-14` where a header needs a different value. A sheet that hides the button with a class (`[&>button]:hidden`) still reserves the room; pass `showCloseButton={false}` instead.
+
+### Fixed
+
+- `SheetHeader` keeps its title and description clear of the sheet's close button. The button sits 14px from the edge and is 32px wide, but the header's padding was 20px, so a long title such as "Create shipment for #1026" ran under the ✕ on a narrow screen. The header now ends 48px from the edge while the sheet shows its close button, also when the app sets its own padding (`className="px-6"`), and gets the room back with `showCloseButton={false}`. `SheetContent` carries `data-close-button` while the button shows.
+
 ## [0.11.0] - 2026-12-10
 
 New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone. Also new: `Badge shape="square"` for values shown as tags, and a fix for `Badge asChild`.
