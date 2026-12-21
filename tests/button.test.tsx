@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   Button,
@@ -11,6 +11,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  DialogFooter,
+  DrawerFooter,
+  IconProvider,
+  SheetFooter,
 } from "@/index"
 
 describe("Button shape", () => {
@@ -32,99 +42,42 @@ describe("Button shape", () => {
     expect(button.getAttribute("data-shape")).toBe("pill")
     const arrow = button.querySelector('[data-slot="button-arrow"]')
     expect(arrow?.getAttribute("aria-hidden")).toBe("true")
-    expect(arrow?.hasAttribute("data-pinned")).toBe(false)
     expect(arrow?.querySelector("svg")).not.toBeNull()
   })
 
-  it("sets a pill semibold, as a call to action, and leaves the default shape at 560", () => {
+  it("draws a pill as the standard rounded button, at every size and weight", () => {
     render(
       <>
-        <Button shape="pill">
-          Add product
-          <ButtonArrow />
-        </Button>
-        <Button variant="outline" shape="pill">
-          Share your store
-          <ButtonArrow />
+        <Button shape="pill">Add product</Button>
+        <Button size="sm" shape="pill">
+          Renew plan
         </Button>
         <Button>Save</Button>
       </>
     )
-    for (const name of ["Add product", "Share your store"]) {
-      const pill = screen.getByRole("button", { name })
-      expect(pill.classList.contains("font-semibold")).toBe(true)
-      expect(pill.classList.contains("font-[560]")).toBe(false)
+    for (const name of ["Add product", "Renew plan", "Save"]) {
+      const button = screen.getByRole("button", { name })
+      expect(button.classList.contains("rounded-control")).toBe(true)
+      expect(button.classList.contains("rounded-full")).toBe(false)
+      expect(button.classList.contains("font-[560]")).toBe(true)
     }
-    const plain = screen.getByRole("button", { name: "Save" })
-    expect(plain.classList.contains("font-[560]")).toBe(true)
-    expect(plain.classList.contains("font-semibold")).toBe(false)
-  })
-
-  it("keeps a small pill, a pill link and a consumer's own weight as asked", () => {
-    render(
-      <>
-        <Button size="sm" shape="pill">
-          Renew plan
-        </Button>
-        <Button asChild shape="pill">
-          <a href="/admin/products/create">
-            Add product
-            <ButtonArrow />
-          </a>
-        </Button>
-        <Button shape="pill" className="font-medium">
-          Quiet pill
-        </Button>
-      </>
-    )
-
     expect(
-      screen
-        .getByRole("button", { name: "Renew plan" })
-        .classList.contains("font-semibold")
-    ).toBe(true)
-    expect(
-      screen
-        .getByRole("link", { name: "Add product" })
-        .classList.contains("font-semibold")
-    ).toBe(true)
-    const quiet = screen.getByRole("button", { name: "Quiet pill" })
-    expect(quiet.classList.contains("font-medium")).toBe(true)
-    expect(quiet.classList.contains("font-semibold")).toBe(false)
+      screen.getByRole("button", { name: "Add product" }).classList
+    ).toContain("h-10")
   })
 
-  it("keeps a pill semibold while loading and as a solid destructive button", () => {
-    render(
-      <>
-        <Button shape="pill" loading>
-          Saving
-        </Button>
-        <Button variant="destructive-solid" shape="pill">
-          Update payment
-        </Button>
-      </>
-    )
-
-    for (const name of ["Saving", "Update payment"]) {
-      expect(
-        screen.getByRole("button", { name }).classList.contains("font-semibold")
-      ).toBe(true)
-    }
-  })
-
-  it("pins the arrow of a full-width pill", () => {
+  it("puts ButtonArrow in the trailing icon slot and ignores pinned", () => {
     render(
       <Button shape="pill">
         Start with Grow
         <ButtonArrow pinned />
       </Button>
     )
-    const button = screen.getByRole("button", { name: "Start with Grow" })
-    expect(
-      button
-        .querySelector('[data-slot="button-arrow"]')
-        ?.hasAttribute("data-pinned")
-    ).toBe(true)
+    const arrow = screen
+      .getByRole("button", { name: "Start with Grow" })
+      .querySelector('[data-slot="button-arrow"]')
+    expect(arrow?.getAttribute("data-icon")).toBe("inline-end")
+    expect(arrow?.hasAttribute("data-pinned")).toBe(false)
   })
 
   it("keeps a pill link a link", () => {
@@ -303,23 +256,202 @@ describe("Button loading", () => {
   })
 })
 
-describe("Button module", () => {
-  afterEach(() => {
-    vi.doUnmock("react-icons/fi")
-    vi.resetModules()
+describe("Button icon", () => {
+  const iconOf = (name: string, role: "button" | "link" = "button") =>
+    screen.getByRole(role, { name }).querySelector("[data-icon]")
+
+  it("gives a primary button the icon its label means, leading or trailing", () => {
+    render(
+      <>
+        <Button>Add category</Button>
+        <Button>Export orders</Button>
+        <Button>Continue</Button>
+      </>
+    )
+    expect(iconOf("Add category")?.getAttribute("data-icon")).toBe(
+      "inline-start"
+    )
+    expect(iconOf("Add category")?.hasAttribute("data-auto-icon")).toBe(true)
+    expect(iconOf("Add category")?.getAttribute("aria-hidden")).toBe("true")
+    expect(iconOf("Export orders")?.getAttribute("data-icon")).toBe(
+      "inline-start"
+    )
+    expect(iconOf("Continue")?.getAttribute("data-icon")).toBe("inline-end")
   })
 
-  it("leaves the arrow glyph to ButtonArrow", async () => {
-    const factory = vi.fn(async (importOriginal: () => Promise<unknown>) =>
-      importOriginal()
+  it("leaves a label it does not know, a dismiss and other variants without one", () => {
+    render(
+      <>
+        <Button>Ajouter</Button>
+        <Button>Cancel</Button>
+        <Button variant="outline">Add category</Button>
+        <Button size="icon" aria-label="Add">
+          +
+        </Button>
+      </>
     )
-    vi.doMock("react-icons/fi", factory)
-    vi.resetModules()
+    for (const name of ["Ajouter", "Cancel", "Add category", "Add"])
+      expect(iconOf(name)).toBeNull()
+  })
 
-    await import("@/components/ui/button")
-    expect(factory).not.toHaveBeenCalled()
+  it("keeps an icon the consumer already put in the label", () => {
+    render(
+      <Button>
+        <svg data-testid="own" />
+        Add category
+      </Button>
+    )
+    const button = screen.getByRole("button", { name: "Add category" })
+    expect(button.querySelectorAll("svg")).toHaveLength(1)
+    expect(button.querySelector("[data-auto-icon]")).toBeNull()
+  })
 
-    await import("@/components/ui/button-arrow")
-    expect(factory).toHaveBeenCalledTimes(1)
+  it("drops the icon with icon={null} and swaps it for a named one", () => {
+    render(
+      <>
+        <Button icon={null}>Add category</Button>
+        <Button icon="duplicate">Clone</Button>
+        <Button variant="outline" icon="external">
+          View store
+        </Button>
+      </>
+    )
+    expect(iconOf("Add category")).toBeNull()
+    expect(iconOf("Clone")?.getAttribute("data-icon")).toBe("inline-start")
+    expect(iconOf("Clone")?.hasAttribute("data-auto-icon")).toBe(false)
+    expect(iconOf("View store")?.getAttribute("data-icon")).toBe("inline-end")
+  })
+
+  it("puts the icon inside an asChild link", () => {
+    render(
+      <Button asChild>
+        <a href="/products/new">Add product</a>
+      </Button>
+    )
+    const link = screen.getByRole("link", { name: "Add product" })
+    expect(link.querySelector("[data-icon]")?.getAttribute("data-icon")).toBe(
+      "inline-start"
+    )
+  })
+
+  it("shows the spinner in place of the icon while loading", () => {
+    render(<Button loading>Add category</Button>)
+    expect(iconOf("Add category")).toBeNull()
+    expect(
+      screen.getByRole("button", { name: "Add category" }).querySelector("svg")
+    ).not.toBeNull()
+  })
+
+  it("leaves the automatic icon out of a footer, so the padding stays even, and keeps a named one", () => {
+    render(
+      <>
+        <div data-footer="">
+          <Button>Save</Button>
+          <Button icon="check">Done</Button>
+        </div>
+        <DialogFooter>
+          <Button>Delete store</Button>
+        </DialogFooter>
+        <SheetFooter>
+          <Button>Add category</Button>
+        </SheetFooter>
+        <DrawerFooter>
+          <Button>Continue</Button>
+        </DrawerFooter>
+        <AlertDialogFooter>
+          <Button>Archive</Button>
+        </AlertDialogFooter>
+      </>
+    )
+    for (const name of [
+      "Save",
+      "Delete store",
+      "Add category",
+      "Continue",
+      "Archive",
+    ])
+      expect(
+        screen.getByRole("button", { name }).querySelector("svg")
+      ).toBeNull()
+    expect(iconOf("Done")?.getAttribute("data-icon")).toBe("inline-start")
+  })
+
+  it("adds no second icon beside one it can't recognise by name, as after minifying", () => {
+    const e = () => <svg data-testid="own" />
+    render(
+      <Button>
+        {React.createElement(e)}
+        Add product
+      </Button>
+    )
+    const button = screen.getByRole("button", { name: "Add product" })
+    expect(button.querySelectorAll("svg")).toHaveLength(1)
+    expect(button.querySelector("[data-auto-icon]")).toBeNull()
+  })
+
+  it("brings the icon back when the button's own icon goes away", () => {
+    const e = () => <svg />
+    const { rerender } = render(
+      <Button>
+        {React.createElement(e)}
+        Add product
+      </Button>
+    )
+    rerender(<Button>Add product</Button>)
+    expect(iconOf("Add product")?.hasAttribute("data-auto-icon")).toBe(true)
+  })
+
+  it("passes an object ref and a callback ref, with its cleanup, to the button", () => {
+    const object = { current: null as HTMLButtonElement | null }
+    const cleanup = vi.fn()
+    const callback = vi.fn(() => cleanup)
+    const { unmount } = render(
+      <>
+        <Button ref={object}>Save</Button>
+        <Button ref={callback}>Add category</Button>
+      </>
+    )
+    expect(object.current).toBe(screen.getByRole("button", { name: "Save" }))
+    expect(callback).toHaveBeenCalledWith(
+      screen.getByRole("button", { name: "Add category" })
+    )
+    unmount()
+    expect(object.current).toBeNull()
+    expect(cleanup).toHaveBeenCalledTimes(1)
+    expect(callback).not.toHaveBeenCalledWith(null)
+  })
+
+  it("treats variant={null} as the primary button it looks like", () => {
+    render(<Button variant={null}>Add category</Button>)
+    expect(iconOf("Add category")?.hasAttribute("data-auto-icon")).toBe(true)
+  })
+
+  it("passes icon through AlertDialogAction", () => {
+    render(
+      <AlertDialog open>
+        <AlertDialogContent>
+          <AlertDialogTitle>Delete store?</AlertDialogTitle>
+          <AlertDialogDescription>It can't be undone.</AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogAction icon="delete">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    )
+    const action = screen.getByRole("button", { name: "Delete" })
+    expect(action.hasAttribute("icon")).toBe(false)
+    const slot = action.querySelector("[data-icon]")
+    expect(slot?.getAttribute("data-icon")).toBe("inline-start")
+    expect(slot?.querySelector("[data-icon-name=delete]")).not.toBeNull()
+  })
+
+  it("draws the icon through Icon, so an IconProvider swaps its glyph", () => {
+    const Plus = () => <svg data-testid="plus" />
+    render(
+      <IconProvider glyphs={{ add: Plus }}>
+        <Button>Add category</Button>
+      </IconProvider>
+    )
+    expect(screen.getByTestId("plus")).toBeTruthy()
   })
 })

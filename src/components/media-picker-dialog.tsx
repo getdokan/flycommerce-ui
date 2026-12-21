@@ -494,6 +494,7 @@ function PickerContent({
           <Button variant="outline">{labels.cancel}</Button>
         </DialogClose>
         <Button
+          icon={null}
           disabled={!canConfirm}
           loading={uploading}
           onClick={() => {
