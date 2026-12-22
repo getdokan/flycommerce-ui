@@ -2,6 +2,12 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `ConfirmDialog hideCancel`: a dialog with one way out, such as "Maison can't be deleted" with only **Close**, `<ConfirmDialog title="Maison can't be deleted" description="2 vendors are on this plan." confirmLabel="Close" hideCancel>…</ConfirmDialog>`. Cancel is left out, the confirm button is the only button, and focus starts on it when the dialog opens; without Cancel, Radix would leave focus on the trigger, outside the dialog. With `destructive`, focus starts on the dialog itself, so a second or held Enter can't confirm. Cancel is still shown, with focus on it as usual, while `confirmText` or `acknowledgeLabel` holds the button back, and it comes back after `onConfirm` throws, so there is always a button that closes the dialog. Escape closes the dialog without calling `onConfirm`; use `onOpenChange` to react to that. With `hideCancel`, `onConfirm` can be left out, for a dialog that only closes; without it, `onConfirm` is still required. Without `hideCancel` nothing else changes.
+
 ## [0.12.0] - 2026-12-21
 
 New: `TabCount`, the number of rows a status tab would show. Also fixed: a `SheetHeader` title no longer runs under the sheet's close button.

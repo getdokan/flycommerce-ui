@@ -876,6 +876,18 @@ export function ConfirmDialogDemo() {
           toast.success("Amina Rahman removed")
         }}
       />
+      <ConfirmDialog
+        trigger={<Button variant="outline">Delete Maison</Button>}
+        title="Maison can't be deleted"
+        description="2 vendors are on this plan. Move them to another plan first, or hide it so no one new can choose it."
+        confirmLabel="Close"
+        hideCancel
+      >
+        <ul className="space-y-1 text-sm">
+          <li>Bastide Homme</li>
+          <li>Sable &amp; Thorne</li>
+        </ul>
+      </ConfirmDialog>
     </div>
   )
 }
