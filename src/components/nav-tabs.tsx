@@ -88,6 +88,19 @@ function NavTabsLink({
     if (active && link.current) keepInRow(link.current, smooth)
   }, [active])
 
+  // Tabs can grow after the first paint, e.g. when their counts load, and push the active link out.
+  React.useEffect(() => {
+    const row = link.current?.closest('[data-slot="nav-tabs"]')
+    if (!active || !row || typeof ResizeObserver === "undefined") return
+    let first = true
+    const observer = new ResizeObserver(() => {
+      if (!first && link.current) keepInRow(link.current, false)
+      first = false
+    })
+    for (const tab of row.children) observer.observe(tab)
+    return () => observer.disconnect()
+  }, [active])
+
   return (
     <Comp
       ref={setRef}
@@ -95,7 +108,7 @@ function NavTabsLink({
       data-active={active || undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative inline-flex shrink-0 items-center gap-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring [&_svg]:size-4",
+        "group/tab relative inline-flex shrink-0 items-center gap-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring [&_svg]:size-4",
         variant === "segmented"
           ? "rounded-md px-4 py-2 text-foreground-secondary hover:text-foreground data-active:bg-background data-active:text-foreground data-active:shadow-1"
           : // As the line Tabs: the same padding, corners and resting colour, the underline across the whole tab.
