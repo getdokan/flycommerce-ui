@@ -32,6 +32,11 @@ import {
   LoadingOverlay,
   NavTabs,
   NavTabsLink,
+  TabCount,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   PasswordInput,
   Progress,
   RadioCard,
@@ -530,6 +535,57 @@ export function NavTabsDemo() {
           ))}
         </NavTabs>
       ))}
+    </div>
+  )
+}
+
+export function TabCountDemo() {
+  const [active, setActive] = React.useState("needs_action")
+  const tabs = [
+    ["all", "All", 1284],
+    ["needs_action", "Needs action", 3],
+    ["resolved", "Resolved", 1281],
+    ["canceled", "Canceled", 0],
+  ] as const
+  return (
+    <div className="flex flex-col gap-4">
+      {(["line", "segmented"] as const).map((variant) => (
+        <NavTabs
+          key={variant}
+          variant={variant}
+          aria-label={`Refund status (${variant})`}
+        >
+          {tabs.map(([id, label, count]) => (
+            <NavTabsLink
+              key={id}
+              href="#tab-count"
+              active={active === id}
+              onClick={(event) => {
+                event.preventDefault()
+                setActive(id)
+              }}
+            >
+              {label}
+              <TabCount value={count} />
+            </NavTabsLink>
+          ))}
+        </NavTabs>
+      ))}
+      <Tabs value={active} onValueChange={setActive}>
+        <TabsList variant="line">
+          {tabs.map(([id, label, count]) => (
+            <TabsTrigger key={id} value={id}>
+              {label}
+              <TabCount value={count} />
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {tabs.map(([id, label]) => (
+          <TabsContent key={id} value={id} className="text-sm">
+            {label} refunds
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   )
 }
