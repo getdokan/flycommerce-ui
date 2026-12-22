@@ -115,6 +115,7 @@ import {
   InfoTooltipDemo,
   LoadingOverlayDemo,
   NavTabsDemo,
+  TabCountDemo,
   PasswordInputDemo,
   RadioCardDemo,
   RatingDemo,
@@ -456,6 +457,7 @@ const KEYWORDS: Record<string, string> = {
   "switch-field":
     "toggle row setting enabled disabled state label badge nested settings locked always on reason tooltip",
   "nav-tabs": "tabs links route navigation",
+  "tab-count": "tabs count number badge status filter list total capsule",
   "segmented-control":
     "radio toggle switch choice option unit metric imperial pill button group",
   "async-combobox": "remote search autocomplete lookup api",
@@ -573,6 +575,7 @@ const SOURCES: Record<string, Source> = {
   "stat-card": "prototype",
   "icon-chip": "figma",
   "nav-tabs": "prototype",
+  "tab-count": "prototype",
   "segmented-control": "composite",
   "async-combobox": "composite",
   "tag-input": "composite",
@@ -1170,6 +1173,12 @@ export const demos: Demo[] = [
     title: "Navigation tabs",
     group: "Patterns",
     render: () => <NavTabsDemo />,
+  },
+  {
+    id: "tab-count",
+    title: "Tab count",
+    group: "Patterns",
+    render: () => <TabCountDemo />,
   },
   {
     id: "async-combobox",
