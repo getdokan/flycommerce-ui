@@ -124,6 +124,7 @@ const ICONS: Record<string, IconType> = {
   "radio-card": CircleDotIcon,
   "switch-field": ToggleRightIcon,
   "nav-tabs": PanelsTopLeftIcon,
+  "tab-count": PanelsTopLeftIcon,
   "segmented-control": SquareSplitHorizontalIcon,
   "async-combobox": TextSearchIcon,
   "tag-input": TagsIcon,
