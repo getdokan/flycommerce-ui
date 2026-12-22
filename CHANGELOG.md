@@ -8,6 +8,23 @@ All notable changes to `@flycommerce/ui` are listed here. The format follows [Ke
 
 - `TwoLineCell`: a table cell with a main line and a muted second line under it, `<TwoLineCell title="PL-2044" description="Sun 1 Nov 2026" />`, the same type as `PersonCell`'s name and second line, without the avatar. Both lines truncate, text with the full value on hover, and a node such as `<StatusBadge status="paid">Paid</StatusBadge>` or a fragment of text and elements is drawn in the line with its spaces kept, so a status can carry the plan under it. An empty `title` shows a muted `placeholder` ("—" by default). `align="end"` lines the cell up at the end for an amount column and `numeric` uses tabular figures. An empty `description` (`null`, `false`, blank text, or a list or fragment of only those) is left out.
 
+## [0.12.0] - 2026-12-21
+
+New: `TabCount`, the number of rows a status tab would show. Also fixed: a `SheetHeader` title no longer runs under the sheet's close button.
+
+**Check when upgrading:**
+
+- A `SheetHeader` in a sheet that shows its close button now always ends 48px from the edge. An end padding of your own on the header (`pe-14`, `p-0`) no longer applies there: drop it, or use `!pe-14` where a header needs a different value. A sheet that hides the button with a class (`[&>button]:hidden`) still reserves the room; pass `showCloseButton={false}` instead.
+
+### Added
+
+- `TabCount`: a row count after a tab's label, `<NavTabsLink active>Needs action<TabCount value={3} /></NavTabsLink>` or inside a `TabsTrigger`. A 20px capsule, 8px after the label, with tabular figures: a soft neutral fill and secondary-ink figures on a resting tab, which stay readable on the grey segmented track (darker while the tab is hovered), the primary fill and white semibold figures on the selected one. It reads the selected state from its tab, so the app passes nothing extra, and works in both variants of `Tabs` and `NavTabs`. The number is grouped for the browser's locale, or the one passed as `locale`, and reads "999+" above `max` (999). Screen readers hear "3 items", from hidden text and not an `aria-label`; `label={(value, shown) => …}` translates it. `value={undefined}` or `null` draws nothing, for a count that is still loading, so a tab never shows 0 first. Use it only on tabs that filter one list by status (All, Pending, Approved), counting the rows that tab shows with no search or filter applied; section tabs (Overview, Settings) stay plain. `TabsTrigger` and `NavTabsLink` now carry the `group/tab` class it styles by.
+- `NavTabs`: the active link is brought back into view when the tabs change size after the first paint, for example when their counts load.
+
+### Fixed
+
+- `SheetHeader` keeps its title and description clear of the sheet's close button. The button sits 14px from the edge and is 32px wide, but the header's padding was 20px, so a long title such as "Create shipment for #1026" ran under the ✕ on a narrow screen. The header now ends 48px from the edge while the sheet shows its close button, also when the app sets its own padding (`className="px-6"`), and gets the room back with `showCloseButton={false}`. `SheetContent` carries `data-close-button` while the button shows.
+
 ## [0.11.0] - 2026-12-10
 
 New: the prototype's button standard (2 Dec 2026). A primary button gets its icon from its label, and the pill look is gone. Also new: `Badge shape="square"` for values shown as tags, and a fix for `Badge asChild`.
