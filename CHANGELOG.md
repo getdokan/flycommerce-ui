@@ -2,6 +2,12 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `TwoLineCell`: a table cell with a main line and a muted second line under it, `<TwoLineCell title="PL-2044" description="Sun 1 Nov 2026" />`, the same type as `PersonCell`'s name and second line, without the avatar. Both lines truncate, text with the full value on hover, and a node such as `<StatusBadge status="paid">Paid</StatusBadge>` or a fragment of text and elements is drawn in the line with its spaces kept, so a status can carry the plan under it. An empty `title` shows a muted `placeholder` ("—" by default). `align="end"` lines the cell up at the end for an amount column and `numeric` uses tabular figures. An empty `description` (`null`, `false`, blank text, or a list or fragment of only those) is left out.
+
 ## [0.12.0] - 2026-12-21
 
 New: `TabCount`, the number of rows a status tab would show. Also fixed: a `SheetHeader` title no longer runs under the sheet's close button.
