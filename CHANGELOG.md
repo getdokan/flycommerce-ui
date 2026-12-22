@@ -2,6 +2,13 @@
 
 All notable changes to `@flycommerce/ui` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `StatusCell`: a status in a table row as a coloured dot and plain text, with an optional muted line under it, `<StatusCell status="paid" description="Maison plan">Paid</StatusCell>`. It's `StatusBadge` without the pill, for lists that show the status as text. The dot takes its colour from the same map as `StatusBadge` (`STATUS_TONES`), and `tone` and `tones` override it the same way. The dot is hidden from assistive technology, so the status is said once, in words. Both lines truncate, with the full text on hover, and an empty `description` is left out. The type matches `PersonCell`'s name and second line, so cells line up across columns.
+- `statusTone(status, tone?, tones?)`: the tone `StatusBadge` and `StatusCell` draw a status in, for a part of your own that should match them.
+
 ## [0.12.0] - 2026-12-21
 
 New: `TabCount`, the number of rows a status tab would show. Also fixed: a `SheetHeader` title no longer runs under the sheet's close button.

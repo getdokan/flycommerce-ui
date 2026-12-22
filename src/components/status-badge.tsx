@@ -59,6 +59,19 @@ function normaliseStatus(status: string) {
     .trim()
 }
 
+/** The tone a status is drawn in: `tone`, else `tones`, else `STATUS_TONES`, else secondary. */
+function statusTone(
+  status: string,
+  tone?: StatusTone,
+  tones?: Record<string, StatusTone>
+): StatusTone {
+  const key = normaliseStatus(status)
+  const custom = Object.entries(tones ?? {}).find(
+    ([name]) => normaliseStatus(name) === key
+  )?.[1]
+  return tone ?? custom ?? STATUS_TONES[key] ?? "secondary"
+}
+
 type StatusBadgeProps = Omit<React.ComponentProps<typeof Badge>, "variant"> & {
   status: string
   /** Forces a tone, e.g. for a status the map doesn't know. */
@@ -76,10 +89,7 @@ function StatusBadge({
   ...props
 }: StatusBadgeProps) {
   const key = normaliseStatus(status)
-  const custom = Object.entries(tones ?? {}).find(
-    ([name]) => normaliseStatus(name) === key
-  )?.[1]
-  const variant = tone ?? custom ?? STATUS_TONES[key] ?? "secondary"
+  const variant = statusTone(status, tone, tones)
 
   return (
     <Badge data-status={key} variant={variant} dot={dot} {...props}>
@@ -88,4 +98,10 @@ function StatusBadge({
   )
 }
 
-export { StatusBadge, STATUS_TONES, type StatusBadgeProps, type StatusTone }
+export {
+  StatusBadge,
+  STATUS_TONES,
+  statusTone,
+  type StatusBadgeProps,
+  type StatusTone,
+}
