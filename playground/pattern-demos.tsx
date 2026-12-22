@@ -1221,7 +1221,8 @@ function fileActions(file: DemoFile, canDelete: boolean): RowActionsMenuItem[] {
     {
       label: "Download",
       icon: <Icon name="export" />,
-      hidden: video,
+      disabled: video,
+      disabledReason: "A YouTube video can't be downloaded.",
       onSelect: () => toast(`Downloading ${file.name}.`),
     },
     {
